@@ -1367,6 +1367,10 @@ class GameScene extends UIScene {
       this._logo.destroy();
       this._logo = null;
     });
+    _dismiss(this._geodeLogoLabel, { y: this._geodeLogoLabel ? -this._geodeLogoLabel.height : 0, duration: 300, ease: "Quad.In" }, () => {
+      this._geodeLogoLabel.destroy();
+      this._geodeLogoLabel = null;
+    });
 
     if (window.isEditor) {
         this._audio.stopMusic();
