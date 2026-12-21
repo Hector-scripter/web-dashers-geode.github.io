@@ -7236,14 +7236,48 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       }
     ];
     const newsPages = this._newsPages;
-    const pageCount = newsPages.length;
+    const geodeNewsPages = [
+      {
+        date: "December 21st, 2026",
+        title: "Web Dashers + Geode Launch",
+        notes: [
+          "A community-made fork of Web Dashers with a Geode-inspired mod loader.",
+          "The Geode menu lets you import and manage local JavaScript and JSON mods.",
+          "Open Geode from the main menu or the in-game pause menu.",
+          "This project is independent and is not affiliated with the Web Dashers team or the Geode team."
+        ]
+      },
+      {
+        date: "December 21st, 2026",
+        title: "Mod Loader Update",
+        notes: [
+          "Browse pre-made gameplay tweaks, including FPS Counter, Hitbox Viewer, Portal Guides, Particle Saver, and CPS Counter.",
+          "Geode Settings include startup loading, JavaScript import warnings, and a reset option.",
+          "The project disclaimer popup links to the Web Dashers + Geode, Web Dashers, and Geode repositories."
+        ]
+      }
+    ];
+    let activeNewsPages = newsPages;
+    let activeNewsFeed = "webdashers";
+    let pageCount = activeNewsPages.length;
     let newsPage = 0;
+    const feedSwitchBg = this.add.nineslice(_nl + 150, _nt + 43, "GJ_button05", null, 220, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const feedSwitchText = this.add.bitmapText(_nl + 150, _nt + 41, "bigFont", "Geode News", 23).setOrigin(0.5);
+    this._newsPopup.add([feedSwitchBg, feedSwitchText]);
     const pageText = this.add.bitmapText(_nr - 90, _nt + 62, "goldFont", `1 of ${pageCount}`, 26).setOrigin(1, 0.5);
     this._newsPopup.add(pageText);
     const _refreshNewsPage = () => {
       pageText.setText(`${newsPage + 1} of ${pageCount}`);
       if (this._newsRenderPage) this._newsRenderPage(newsPage);
     };
+    this._makeBouncyButton(feedSwitchBg, 1, () => {
+      activeNewsFeed = activeNewsFeed === "webdashers" ? "geode" : "webdashers";
+      activeNewsPages = activeNewsFeed === "geode" ? geodeNewsPages : this._newsPages;
+      pageCount = activeNewsPages.length;
+      newsPage = 0;
+      feedSwitchText.setText(activeNewsFeed === "geode" ? "Web Dashers News" : "Geode News");
+      _refreshNewsPage();
+    });
     if (pageCount > 1) {
       const arrowY = centerY;
       const arrowMargin = 40;
@@ -7297,7 +7331,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     };
     _updateNewsScroll();
     this._newsRenderPage = (index) => {
-      const entry = newsPages[index] || _newsTemplate;
+      const entry = activeNewsPages[index] || _newsTemplate;
       scrollContent.removeAll(true);
       const padX = 30;
       const textX = boxL + boxBorder + padX;
