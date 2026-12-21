@@ -3,6 +3,15 @@
 
   const STORAGE_KEY = "geode_web_mods_v1";
   const hooks = {};
+  const catalog = [
+    { id: "preset-fps-counter", name: "FPS Counter", description: "Show the game's frames per second.", author: "Web Dashers Geode", version: "1.0.0", preset: { showFPS: true } },
+    { id: "preset-hitbox-viewer", name: "Hitbox Viewer", description: "Display player and object hitboxes while playing.", author: "Web Dashers Geode", version: "1.0.0", preset: { showHitboxes: true } },
+    { id: "preset-portal-guides", name: "Portal Guides", description: "Show helpful indicators on portals.", author: "Web Dashers Geode", version: "1.0.0", preset: { enablePortalGuide: true } },
+    { id: "preset-particle-saver", name: "Particle Saver", description: "Turn off particle effects for a cleaner view.", author: "Web Dashers Geode", version: "1.0.0", preset: { enableParticles: false } },
+    { id: "preset-cps-counter", name: "CPS Counter", description: "Show your clicks per second during a level.", author: "Web Dashers Geode", version: "1.0.0", preset: { showCPS: true } }
+  ];
+  const presetKeys = ["showFPS", "showHitboxes", "enablePortalGuide", "enableParticles", "showCPS"];
+  let presetDefaults = null;
   let mods = [];
 
   function loadStoredMods() {
@@ -34,7 +43,8 @@
       version: String(mod.version || "1.0.0"),
       enabled: mod.enabled !== false,
       source: typeof mod.source === "string" ? mod.source : "",
-      fileName: String(mod.fileName || "")
+      fileName: String(mod.fileName || ""),
+      preset: mod.preset && typeof mod.preset === "object" ? Object.assign({}, mod.preset) : null
     };
   }
 
@@ -68,8 +78,36 @@
     if (!mod) return false;
     mod.enabled = !!enabled;
     save();
+    applyPresets();
     window.dispatchEvent(new CustomEvent("geode-mod-changed", { detail: mod }));
     return mod.enabled;
+  }
+
+  function applyPresets(captureDefaults) {
+    if (!window._gameScene) return;
+    if (captureDefaults || !presetDefaults) {
+      presetDefaults = {};
+      presetKeys.forEach((key) => { presetDefaults[key] = window[key]; });
+    }
+
+    const values = Object.assign({}, presetDefaults);
+    mods.filter((mod) => mod.enabled && mod.preset).forEach((mod) => {
+      Object.keys(mod.preset).forEach((key) => {
+        if (presetKeys.includes(key)) values[key] = mod.preset[key];
+      });
+    });
+
+    presetKeys.forEach((key) => { window[key] = values[key]; });
+    if (window.Geode && window.Geode.dispatch) window.Geode.dispatch("presets-applied", values);
+  }
+
+  function installPreset(id) {
+    const preset = catalog.find((item) => item.id === id);
+    if (!preset) throw new Error("Unknown Geode preset: " + id);
+    const installed = mods.find((mod) => mod.id === preset.id);
+    if (installed) return Object.assign({}, installed);
+    const mod = register(Object.assign({}, preset, { enabled: false, source: "", fileName: "" }));
+    return mod;
   }
 
   async function importFile(file) {
@@ -108,6 +146,7 @@
     if (index < 0) return false;
     const removed = mods.splice(index, 1)[0];
     save();
+    applyPresets();
     window.dispatchEvent(new CustomEvent("geode-mod-changed", { detail: removed }));
     return true;
   }
@@ -135,6 +174,9 @@
     version: "1.0.0",
     register,
     setEnabled,
+    installPreset,
+    getCatalog: () => catalog.map((mod) => Object.assign({}, mod)),
+    applyPresets: () => applyPresets(),
     importFile,
     remove,
     getMods: () => mods.map((mod) => Object.assign({}, mod)),

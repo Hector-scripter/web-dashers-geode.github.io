@@ -1207,6 +1207,7 @@ class GameScene extends UIScene {
     window.useDirectInternet = !!data.useDirectInternet;
     localStorage.setItem("gd_useDirectInternet", String(!!window.useDirectInternet));
     window.enableLDM = !!data.enableLDM;
+    if (window.Geode) window.Geode.applyPresets(true);
   }
   _loadKeybinds() {
     const defaults = {

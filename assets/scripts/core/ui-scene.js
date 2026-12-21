@@ -6809,7 +6809,14 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._expandHitArea(closeBtn, 2);
     this._makeBouncyButton(closeBtn, 0.8, () => this._closeGeodePopup());
 
-    const listTop = top + 85;
+    let activeTab = "installed";
+    const installedTab = this.add.nineslice(centerX - 100, top + 78, "GJ_button02", null, 170, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const installedLabel = this.add.bitmapText(centerX - 100, top + 77, "bigFont", "Installed", 23).setOrigin(0.5);
+    const browseTab = this.add.nineslice(centerX + 100, top + 78, "GJ_button05", null, 170, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const browseLabel = this.add.bitmapText(centerX + 100, top + 77, "bigFont", "Browse Mods", 23).setOrigin(0.5);
+    this._geodePopup.add([installedTab, installedLabel, browseTab, browseLabel]);
+
+    const listTop = top + 108;
     const listBottom = bottom - 82;
     const listLeft = left + 55;
     const listRight = right - 55;
@@ -6821,45 +6828,77 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._geodePopup.add(listContainer);
     const refreshMods = () => {
       listContainer.removeAll(true);
-      const mods = window.Geode ? window.Geode.getMods() : [];
-      if (!mods.length) {
-        listContainer.add(this.add.bitmapText(centerX, listTop + 115, "goldFont", "No mods installed", 34).setOrigin(0.5));
-        listContainer.add(this.add.text(centerX, listTop + 165,
-          "Import a JavaScript or JSON Geode mod file to get started.",
+      const installedMods = window.Geode ? window.Geode.getMods() : [];
+      const installedIds = new Set(installedMods.map((mod) => mod.id));
+      const entries = activeTab === "installed"
+        ? installedMods
+        : (window.Geode ? window.Geode.getCatalog() : []);
+      if (!entries.length) {
+        const title = activeTab === "installed" ? "No mods installed" : "No pre-made mods available";
+        const message = activeTab === "installed"
+          ? "Browse pre-made mods or import a JavaScript / JSON mod file."
+          : "There are no pre-made mods in the catalog yet.";
+        listContainer.add(this.add.bitmapText(centerX, listTop + 100, "goldFont", title, 34).setOrigin(0.5));
+        listContainer.add(this.add.text(centerX, listTop + 150, message,
           { fontFamily: "Arial", fontSize: "19px", color: "#d8eaff", align: "center", wordWrap: { width: 600 } }).setOrigin(0.5));
         return;
       }
 
-      const visibleMods = mods.slice(0, 5);
-      const rowH = Math.min(74, (listBottom - listTop - 20) / visibleMods.length);
+      const visibleMods = entries.slice(0, 5);
+      const rowH = Math.min(64, (listBottom - listTop - 16) / visibleMods.length);
       visibleMods.forEach((mod, index) => {
-        const y = listTop + 12 + rowH * index + rowH / 2;
+        const y = listTop + 8 + rowH * index + rowH / 2;
         const row = this.add.nineslice(centerX, y, "GJ_button05", null, listRight - listLeft - 24, rowH - 8, 18, 18, 18, 18).setOrigin(0.5);
         listContainer.add(row);
 
-        const name = this.add.bitmapText(listLeft + 68, y - 12, "bigFont", mod.name, 25).setOrigin(0, 0.5);
-        if (name.width > 390) name.setScale(390 / name.width);
-        const details = this.add.text(listLeft + 68, y + 18,
-          [mod.author, "v" + mod.version, mod.fileName].filter(Boolean).join("  -  "),
-          { fontFamily: "Arial", fontSize: "14px", color: "#d7e5f3" }).setOrigin(0, 0.5);
-        const check = this.add.image(listLeft + 34, y, "GJ_GameSheet03",
-          mod.enabled ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png").setScale(0.72).setInteractive();
-        listContainer.add([name, details, check]);
-        this._makeBouncyButton(check, 0.72, () => {
+        const name = this.add.bitmapText(listLeft + 32, y - 9, "bigFont", mod.name, 23).setOrigin(0, 0.5);
+        if (name.width > 430) name.setScale(430 / name.width);
+        const details = this.add.text(listLeft + 32, y + 14,
+          activeTab === "browse" ? mod.description : [mod.author, "v" + mod.version, mod.fileName].filter(Boolean).join("  -  "),
+          { fontFamily: "Arial", fontSize: "13px", color: "#d7e5f3" }).setOrigin(0, 0.5);
+        listContainer.add([name, details]);
+
+        if (activeTab === "browse") {
+          const alreadyInstalled = installedIds.has(mod.id);
+          const addBg = this.add.nineslice(listRight - 68, y, alreadyInstalled ? "GJ_button05" : "GJ_button02", null, 104, 42, 14, 14, 14, 14).setOrigin(0.5).setInteractive({ useHandCursor: !alreadyInstalled });
+          const addText = this.add.bitmapText(listRight - 68, y - 1, "bigFont", alreadyInstalled ? "Added" : "Add", 20).setOrigin(0.5);
+          listContainer.add([addBg, addText]);
+          if (!alreadyInstalled) {
+            this._makeBouncyButton(addBg, 1, () => window.Geode.installPreset(mod.id));
+          }
+          return;
+        }
+
+        const check = this.add.image(listRight - 88, y, "GJ_GameSheet03",
+          mod.enabled ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png").setScale(0.64).setInteractive();
+        listContainer.add(check);
+        this._makeBouncyButton(check, 0.64, () => {
           window.Geode.setEnabled(mod.id, !mod.enabled);
         });
 
-        const remove = this.add.image(listRight - 28, y, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.48).setInteractive();
+        const remove = this.add.image(listRight - 34, y, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.44).setInteractive();
         listContainer.add(remove);
-        this._makeBouncyButton(remove, 0.48, () => {
-          window.Geode.remove(mod.id);
-        });
+        this._makeBouncyButton(remove, 0.44, () => window.Geode.remove(mod.id));
       });
-      if (mods.length > visibleMods.length) {
-        listContainer.add(this.add.text(centerX, listBottom - 20, "+" + (mods.length - visibleMods.length) + " more mods",
+      if (entries.length > visibleMods.length) {
+        listContainer.add(this.add.text(centerX, listBottom - 20, "+" + (entries.length - visibleMods.length) + " more mods",
           { fontFamily: "Arial", fontSize: "16px", color: "#a8c4df" }).setOrigin(0.5));
       }
     };
+    const updateTabs = () => {
+      installedTab.setTexture(activeTab === "installed" ? "GJ_button02" : "GJ_button05");
+      browseTab.setTexture(activeTab === "browse" ? "GJ_button02" : "GJ_button05");
+    };
+    this._makeBouncyButton(installedTab, 1, () => {
+      activeTab = "installed";
+      updateTabs();
+      refreshMods();
+    });
+    this._makeBouncyButton(browseTab, 1, () => {
+      activeTab = "browse";
+      updateTabs();
+      refreshMods();
+    });
     refreshMods();
 
     const importBg = this.add.nineslice(centerX - 95, bottom - 38, "GJ_button02", null, 210, 58, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
