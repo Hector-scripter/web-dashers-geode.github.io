@@ -198,6 +198,11 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._makeBouncyButton(this._menuInfoBtn, 0.73, () => {
       this._buildInfoPopup();
     }, () => this._menuActive && !this._infoPopup);
+    this._menuGeodeBtn = this.add.image(screenWidth - 30, 100, "GJ_GameSheet03", "gj_folderBtn_001.png").setScrollFactor(0).setDepth(30).setScale(0.9).setInteractive();
+    this._expandHitArea(this._menuGeodeBtn, 1.25);
+    this._makeBouncyButton(this._menuGeodeBtn, 0.9, () => {
+      this._buildGeodePopup();
+    }, () => this._menuActive && !this._geodePopup);
     this._menuSettingsBtn = this.add.image(centerX + 92, screenHeight - 90, "GJ_GameSheet03", "GJ_optionsBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
     this._expandHitArea(this._menuSettingsBtn, 1);
     this._makeBouncyButton(this._menuSettingsBtn, 1, () => {
@@ -6783,6 +6788,137 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       easeParams: [1, 0.6]
     });
   }
+  _buildGeodePopup() {
+    if (this._geodePopup) return;
+    const centerX = screenWidth / 2;
+    const centerY = screenHeight / 2;
+    const panelW = 850;
+    const panelH = 520;
+
+    this._geodePopup = this.add.container(0, 0).setScrollFactor(0).setDepth(1000);
+    const dim = this.add.rectangle(centerX, centerY, screenWidth, screenHeight, 0, 150 / 255).setInteractive();
+    this._geodePopup.add(dim);
+
+    const cornerRadius = this.textures.get("GJ_square01").source[0].width * 0.325;
+    const panel = this.add.nineslice(centerX, centerY, "GJ_square01", null, panelW, panelH, cornerRadius, cornerRadius, cornerRadius, cornerRadius).setOrigin(0.5);
+    this._geodePopup.add(panel);
+
+    const left = centerX - panelW / 2;
+    const right = centerX + panelW / 2;
+    const top = centerY - panelH / 2;
+    const bottom = centerY + panelH / 2;
+    this._geodePopup.add(this.add.bitmapText(centerX, top + 42, "goldFont", "Geode", 52).setOrigin(0.5));
+
+    const closeBtn = this.add.image(left + 20, top + 20, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.8).setInteractive();
+    this._geodePopup.add(closeBtn);
+    this._expandHitArea(closeBtn, 2);
+    this._makeBouncyButton(closeBtn, 0.8, () => this._closeGeodePopup());
+
+    const listTop = top + 85;
+    const listBottom = bottom - 82;
+    const listLeft = left + 55;
+    const listRight = right - 55;
+    const listBg = this.add.graphics();
+    listBg.fillStyle(0x000000, 0.22).fillRoundedRect(listLeft, listTop, listRight - listLeft, listBottom - listTop, 18);
+    this._geodePopup.add(listBg);
+
+    const listContainer = this.add.container(0, 0);
+    this._geodePopup.add(listContainer);
+    const refreshMods = () => {
+      listContainer.removeAll(true);
+      const mods = window.Geode ? window.Geode.getMods() : [];
+      if (!mods.length) {
+        listContainer.add(this.add.bitmapText(centerX, listTop + 115, "goldFont", "No mods installed", 34).setOrigin(0.5));
+        listContainer.add(this.add.text(centerX, listTop + 165,
+          "Import a JavaScript or JSON Geode mod file to get started.",
+          { fontFamily: "Arial", fontSize: "19px", color: "#d8eaff", align: "center", wordWrap: { width: 600 } }).setOrigin(0.5));
+        return;
+      }
+
+      const visibleMods = mods.slice(0, 5);
+      const rowH = Math.min(74, (listBottom - listTop - 20) / visibleMods.length);
+      visibleMods.forEach((mod, index) => {
+        const y = listTop + 12 + rowH * index + rowH / 2;
+        const row = this.add.nineslice(centerX, y, "GJ_button05", null, listRight - listLeft - 24, rowH - 8, 18, 18, 18, 18).setOrigin(0.5);
+        listContainer.add(row);
+
+        const name = this.add.bitmapText(listLeft + 68, y - 12, "bigFont", mod.name, 25).setOrigin(0, 0.5);
+        if (name.width > 390) name.setScale(390 / name.width);
+        const details = this.add.text(listLeft + 68, y + 18,
+          [mod.author, "v" + mod.version, mod.fileName].filter(Boolean).join("  -  "),
+          { fontFamily: "Arial", fontSize: "14px", color: "#d7e5f3" }).setOrigin(0, 0.5);
+        const check = this.add.image(listLeft + 34, y, "GJ_GameSheet03",
+          mod.enabled ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png").setScale(0.72).setInteractive();
+        listContainer.add([name, details, check]);
+        this._makeBouncyButton(check, 0.72, () => {
+          window.Geode.setEnabled(mod.id, !mod.enabled);
+        });
+
+        const remove = this.add.image(listRight - 28, y, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.48).setInteractive();
+        listContainer.add(remove);
+        this._makeBouncyButton(remove, 0.48, () => {
+          window.Geode.remove(mod.id);
+        });
+      });
+      if (mods.length > visibleMods.length) {
+        listContainer.add(this.add.text(centerX, listBottom - 20, "+" + (mods.length - visibleMods.length) + " more mods",
+          { fontFamily: "Arial", fontSize: "16px", color: "#a8c4df" }).setOrigin(0.5));
+      }
+    };
+    refreshMods();
+
+    const importBg = this.add.nineslice(centerX - 95, bottom - 38, "GJ_button02", null, 210, 58, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
+    const importText = this.add.bitmapText(centerX - 95, bottom - 40, "bigFont", "Import Mod", 27).setOrigin(0.5);
+    this._geodePopup.add([importBg, importText]);
+    this._makeBouncyButton(importBg, 1, () => {
+      if (!this._geodeFileInput) {
+        this._geodeFileInput = document.createElement("input");
+        this._geodeFileInput.type = "file";
+        this._geodeFileInput.accept = ".js,.json,.geode";
+        this._geodeFileInput.style.display = "none";
+        this._geodeFileInput.addEventListener("change", async () => {
+          const file = this._geodeFileInput.files && this._geodeFileInput.files[0];
+          if (!file) return;
+          try {
+            await window.Geode.importFile(file);
+          } catch (error) {
+            console.error("Geode import failed", error);
+            this._geodeStatus.setText(error.message || "Could not import mod");
+          }
+          this._geodeFileInput.value = "";
+        });
+        document.body.appendChild(this._geodeFileInput);
+      }
+      this._geodeFileInput.click();
+    });
+
+    this._geodeStatus = this.add.bitmapText(right - 55, bottom - 38, "bigFont", "", 20).setOrigin(1, 0.5);
+    this._geodePopup.add(this._geodeStatus);
+
+    const reloadBtn = this.add.nineslice(centerX + 145, bottom - 38, "GJ_button05", null, 130, 58, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
+    const reloadText = this.add.bitmapText(centerX + 145, bottom - 40, "bigFont", "Reload", 27).setOrigin(0.5);
+    this._geodePopup.add([reloadBtn, reloadText]);
+    this._makeBouncyButton(reloadBtn, 1, async () => {
+      await window.Geode.reload();
+      this._geodeStatus.setText("Reloaded");
+    });
+
+    this._geodeModsChanged = () => {
+      refreshMods();
+      if (this._geodeStatus) this._geodeStatus.setText("");
+    };
+    window.addEventListener("geode-mod-changed", this._geodeModsChanged);
+  }
+  _closeGeodePopup() {
+    if (this._geodeModsChanged) {
+      window.removeEventListener("geode-mod-changed", this._geodeModsChanged);
+      this._geodeModsChanged = null;
+    }
+    if (this._geodePopup) {
+      this._geodePopup.destroy();
+      this._geodePopup = null;
+    }
+  }
   _buildNewsPopup() {
     if (this._newsPopup) return;
     const xPos = screenWidth / 2;
@@ -7895,6 +8031,9 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     }
     if (this._menuInfoBtn) {
       this._menuInfoBtn.x = screenWidth - 30 - 3;
+    }
+    if (this._menuGeodeBtn) {
+      this._menuGeodeBtn.x = screenWidth - 30 - 3;
     }
     if (this._copyrightText) {
       this._copyrightText.x = 288;
