@@ -6000,6 +6000,27 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
         lineSpacing: 8
       }
     ).setOrigin(0.5));
+
+    const repositoryLinks = [
+      { label: "This Project", url: "https://github.com/Hector-scripter/web-dashers-geode.github.io", tint: 0xc1fb3d },
+      { label: "Web Dashers", url: "https://github.com/web-dashers/web-dashers.github.io", tint: 0x55a8ff },
+      { label: "Geode", url: "https://github.com/geode-sdk", tint: 0xa878ff }
+    ];
+    repositoryLinks.forEach((repository, index) => {
+      const x = centerX + (index - 1) * 170;
+      const button = this.add.image(x, centerY + 94, "GJ_GameSheet03", "gj_githubIcon_001.png")
+        .setScale(0.85)
+        .setTint(repository.tint)
+        .setInteractive();
+      this._disclaimerPopup.add(button);
+      this._makeBouncyButton(button, 0.85, () => {
+        window.open(repository.url, "_blank", "noopener,noreferrer");
+      });
+
+      this._disclaimerPopup.add(
+        this.add.bitmapText(x, centerY + 126, "bigFont", repository.label, 18).setOrigin(0.5)
+      );
+    });
   }
   _closeDisclaimerPopup() {
     if (this._disclaimerPopup) {
