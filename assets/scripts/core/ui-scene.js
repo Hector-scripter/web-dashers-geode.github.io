@@ -198,6 +198,11 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._makeBouncyButton(this._menuInfoBtn, 0.73, () => {
       this._buildInfoPopup();
     }, () => this._menuActive && !this._infoPopup);
+    this._menuDisclaimerBtn = this.add.image(screenWidth + 20, 105, "GJ_GameSheet03", "GJ_infoIcon_001.png").setScrollFactor(0).setDepth(30).setScale(0.9).setInteractive();
+    this._expandHitArea(this._menuDisclaimerBtn, 1.75);
+    this._makeBouncyButton(this._menuDisclaimerBtn, 0.9, () => {
+      this._buildDisclaimerPopup();
+    }, () => this._menuActive && !this._disclaimerPopup);
     this._menuSettingsBtn = this.add.image(centerX + 92, screenHeight - 90, "GJ_GameSheet03", "GJ_optionsBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
     this._expandHitArea(this._menuSettingsBtn, 1);
     this._makeBouncyButton(this._menuSettingsBtn, 1, () => {
@@ -5954,6 +5959,54 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
 
       this.events.on("update", this._refreshMacroButtons);
   }
+  _buildDisclaimerPopup() {
+    if (this._disclaimerPopup) return;
+
+    const centerX = screenWidth / 2;
+    const centerY = screenHeight / 2;
+    const panelWidth = 540;
+    const panelHeight = 300;
+    const left = centerX - panelWidth / 2;
+    const top = centerY - panelHeight / 2;
+
+    this._disclaimerPopup = this.add.container(0, 0).setScrollFactor(0).setDepth(1000);
+    this._disclaimerPopup.add(
+      this.add.rectangle(centerX, centerY, screenWidth, screenHeight, 0, 100 / 255).setInteractive()
+    );
+
+    const cornerRadius = this.textures.get("GJ_square02").source[0].width * 0.325;
+    this._disclaimerPopup.add(
+      this._drawScale9(centerX, centerY, panelWidth, panelHeight, "GJ_square02", cornerRadius, 16777215, 1)
+    );
+    this._disclaimerPopup.add(
+      this.add.bitmapText(centerX, top + 44, "goldFont", "Project Disclaimer", 40).setOrigin(0.5)
+    );
+
+    const closeBtn = this.add.image(left + 20, top + 20, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.75).setInteractive();
+    this._disclaimerPopup.add(closeBtn);
+    this._expandHitArea(closeBtn, 2);
+    this._makeBouncyButton(closeBtn, 0.75, () => this._closeDisclaimerPopup());
+
+    this._disclaimerPopup.add(this.add.text(
+      centerX,
+      centerY + 25,
+      "Web Dashers + Geode is not affiliated with the Web Dashers team or the Geode team.",
+      {
+        fontFamily: "Arial, sans-serif",
+        fontSize: "24px",
+        color: "#ffffff",
+        align: "center",
+        wordWrap: { width: panelWidth - 100 },
+        lineSpacing: 8
+      }
+    ).setOrigin(0.5));
+  }
+  _closeDisclaimerPopup() {
+    if (this._disclaimerPopup) {
+      this._disclaimerPopup.destroy();
+      this._disclaimerPopup = null;
+    }
+  }
   _buildInfoPopup() {
     if (this._infoPopup) {
       return;
@@ -8070,6 +8123,9 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     }
     if (this._menuInfoBtn) {
       this._menuInfoBtn.x = screenWidth - 30 - 3;
+    }
+    if (this._menuDisclaimerBtn) {
+      this._menuDisclaimerBtn.setPosition(screenWidth - 30 - 3, 105);
     }
     if (this._menuGeodeBtn) {
       this._menuGeodeBtn.setPosition(_0x1e5db8 - 19, screenHeight - 90);
