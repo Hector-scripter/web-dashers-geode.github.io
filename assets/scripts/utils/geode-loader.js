@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "geode_web_mods_v1";
+  const SETTINGS_KEY = "geode_web_settings_v1";
+  const DEFAULT_SETTINGS = { autoLoadScripts: true, confirmJsImports: true };
   const hooks = {};
   const catalog = [
     { id: "preset-fps-counter", name: "FPS Counter", description: "Show the game's frames per second.", author: "Web Dashers Geode", version: "1.0.0", preset: { showFPS: true } },
@@ -12,6 +14,7 @@
   ];
   const presetKeys = ["showFPS", "showHitboxes", "enablePortalGuide", "enableParticles", "showCPS"];
   let presetDefaults = null;
+  let settings = Object.assign({}, DEFAULT_SETTINGS);
   let mods = [];
 
   function loadStoredMods() {
@@ -29,6 +32,24 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(mods));
     } catch (error) {
       console.warn("Geode: could not save mods", error);
+    }
+  }
+
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+      settings = Object.assign({}, DEFAULT_SETTINGS, saved);
+    } catch (error) {
+      console.warn("Geode: could not read saved settings", error);
+      settings = Object.assign({}, DEFAULT_SETTINGS);
+    }
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (error) {
+      console.warn("Geode: could not save settings", error);
     }
   }
 
@@ -110,10 +131,34 @@
     return mod;
   }
 
+  function setSetting(key, value) {
+    if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, key)) {
+      throw new Error("Unknown Geode setting: " + key);
+    }
+    settings[key] = !!value;
+    saveSettings();
+    window.dispatchEvent(new CustomEvent("geode-settings-changed", { detail: getSettings() }));
+    return settings[key];
+  }
+
+  function getSettings() {
+    return Object.assign({}, settings);
+  }
+
+  function reset() {
+    mods = [];
+    settings = Object.assign({}, DEFAULT_SETTINGS);
+    save();
+    saveSettings();
+    applyPresets();
+    window.dispatchEvent(new CustomEvent("geode-mod-changed", { detail: null }));
+    window.dispatchEvent(new CustomEvent("geode-settings-changed", { detail: getSettings() }));
+  }
+
   async function importFile(file) {
     if (!file) return null;
-    const text = await file.text();
     const extension = (file.name.split(".").pop() || "").toLowerCase();
+    const text = await file.text();
     let mod;
 
     if (extension === "json" || extension === "geode" || /^\s*\{/.test(text)) {
@@ -132,6 +177,11 @@
         description: "JavaScript mod imported locally",
         author: "Local"
       }, file.name);
+    }
+
+    if (mod.source && settings.confirmJsImports &&
+        !window.confirm("JavaScript mods can run code on this page. Only import mods you trust. Continue?")) {
+      return null;
     }
 
     mod.fileName = file.name;
@@ -168,6 +218,7 @@
   }
 
   loadStoredMods();
+  loadSettings();
 
   window.Geode = {
     name: "Geode",
@@ -177,6 +228,9 @@
     installPreset,
     getCatalog: () => catalog.map((mod) => Object.assign({}, mod)),
     applyPresets: () => applyPresets(),
+    getSettings,
+    setSetting,
+    reset,
     importFile,
     remove,
     getMods: () => mods.map((mod) => Object.assign({}, mod)),
@@ -190,6 +244,8 @@
   };
 
   Promise.resolve().then(async () => {
-    await Promise.all(mods.filter((mod) => mod.enabled).map(runSource));
+    if (settings.autoLoadScripts) {
+      await Promise.all(mods.filter((mod) => mod.enabled && mod.source).map(runSource));
+    }
   });
 })();

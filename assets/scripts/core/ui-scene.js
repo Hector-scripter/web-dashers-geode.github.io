@@ -7023,6 +7023,85 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     };
     window.addEventListener("geode-mod-changed", this._geodeModsChanged);
   }
+  _buildGeodeSettingsPopup() {
+    if (this._geodeSettingsPopup) return;
+
+    const centerX = screenWidth / 2;
+    const centerY = screenHeight / 2;
+    const panelWidth = 680;
+    const panelHeight = 400;
+    const left = centerX - panelWidth / 2;
+    const top = centerY - panelHeight / 2;
+
+    this._geodeSettingsPopup = this.add.container(0, 0).setScrollFactor(0).setDepth(1000);
+    this._geodeSettingsPopup.add(
+      this.add.rectangle(centerX, centerY, screenWidth, screenHeight, 0, 100 / 255).setInteractive()
+    );
+
+    const cornerRadius = this.textures.get("GJ_square02").source[0].width * 0.325;
+    this._geodeSettingsPopup.add(
+      this._drawScale9(centerX, centerY, panelWidth, panelHeight, "GJ_square02", cornerRadius, 16777215, 1)
+    );
+    this._geodeSettingsPopup.add(
+      this.add.bitmapText(centerX, top + 44, "goldFont", "Geode Settings", 44).setOrigin(0.5)
+    );
+
+    const closeBtn = this.add.image(left + 20, top + 20, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.75).setInteractive();
+    this._geodeSettingsPopup.add(closeBtn);
+    this._expandHitArea(closeBtn, 2);
+    this._makeBouncyButton(closeBtn, 0.75, () => this._closeGeodeSettingsPopup());
+
+    const settings = window.Geode.getSettings();
+    const createToggleRow = (y, key, label, description) => {
+      const check = this.add.image(left + 65, y, "GJ_GameSheet03",
+        settings[key] ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png").setScale(0.8).setInteractive();
+      const title = this.add.bitmapText(left + 110, y - 10, "bigFont", label, 25).setOrigin(0, 0.5);
+      const detail = this.add.text(left + 110, y + 19, description, {
+        fontFamily: "Arial, sans-serif",
+        fontSize: "16px",
+        color: "#ffffff"
+      }).setOrigin(0, 0.5);
+      this._geodeSettingsPopup.add([check, title, detail]);
+      this._makeBouncyButton(check, 0.8, () => {
+        settings[key] = !settings[key];
+        window.Geode.setSetting(key, settings[key]);
+        check.setTexture("GJ_GameSheet03", settings[key] ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png");
+      });
+    };
+
+    createToggleRow(
+      centerY - 38,
+      "autoLoadScripts",
+      "Load enabled JavaScript mods at startup",
+      "New setting takes effect the next time the page loads."
+    );
+    createToggleRow(
+      centerY + 45,
+      "confirmJsImports",
+      "Warn before importing JavaScript mods",
+      "JavaScript mods can run code in your browser."
+    );
+
+    const resetButton = this.add.nineslice(centerX, centerY + 140, "GJ_button05", null, 280, 54, 18, 18, 18, 18)
+      .setOrigin(0.5)
+      .setInteractive();
+    const resetLabel = this.add.bitmapText(centerX, centerY + 138, "goldFont", "Reset Geode Data", 27).setOrigin(0.5);
+    this._geodeSettingsPopup.add([resetButton, resetLabel]);
+    this._makeBouncyButton(resetButton, 1, () => {
+      if (!window.confirm("Remove all installed mods and reset Geode settings?")) return;
+      window.Geode.reset();
+      settings.autoLoadScripts = true;
+      settings.confirmJsImports = true;
+      this._closeGeodeSettingsPopup();
+      this._buildGeodeSettingsPopup();
+    });
+  }
+  _closeGeodeSettingsPopup() {
+    if (this._geodeSettingsPopup) {
+      this._geodeSettingsPopup.destroy();
+      this._geodeSettingsPopup = null;
+    }
+  }
   _closeGeodePopup() {
     if (this._geodeModsChanged) {
       window.removeEventListener("geode-mod-changed", this._geodeModsChanged);
@@ -10426,7 +10505,7 @@ window.open("https://github.com/web-dashers/web-dashers.github.io", "_blank"); }
     _makeSettingsBtn(_sColL, _sRow1Y, "Account", _sBtnW2, false, null);
     _makeSettingsBtn(_sColR, _sRow1Y, "How To Play", _sBtnW2, true, () => { this._buildHowToPlayPopup(); });
     _makeSettingsBtn(_sColL, _sRow2Y, "Options", _sBtnW2, true, () => { this._buildSettingsPopup(); });
-    _makeSettingsBtn(_sColR, _sRow2Y, "Graphics", _sBtnW2, false, null);
+    _makeSettingsBtn(_sColR, _sRow2Y, "Geode", _sBtnW2, true, () => { this._buildGeodeSettingsPopup(); });
     _makeSettingsBtn(_sCol3L, _sRow3Y, "Rate", _sBtnW3, true, () => { this._redirectRate(); });
     _makeSettingsBtn(_sCol3M, _sRow3Y, "Songs", _sBtnW3, true, () => { this._hideSettingsScreen(() => this.time.delayedCall(150, () => this._buildsongspopup())); });
     _makeSettingsBtn(_sCol3R, _sRow3Y, "Help", _sBtnW3, true, () => { this._hideSettingsScreen(() => this.time.delayedCall(150, () => this._buildhelppopup())); });
