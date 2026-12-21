@@ -198,11 +198,6 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._makeBouncyButton(this._menuInfoBtn, 0.73, () => {
       this._buildInfoPopup();
     }, () => this._menuActive && !this._infoPopup);
-    this._menuGeodeBtn = this.add.image(screenWidth - 30, 100, "GJ_GameSheet03", "gj_folderBtn_001.png").setScrollFactor(0).setDepth(30).setScale(0.9).setInteractive();
-    this._expandHitArea(this._menuGeodeBtn, 1.25);
-    this._makeBouncyButton(this._menuGeodeBtn, 0.9, () => {
-      this._buildGeodePopup();
-    }, () => this._menuActive && !this._geodePopup);
     this._menuSettingsBtn = this.add.image(centerX + 92, screenHeight - 90, "GJ_GameSheet03", "GJ_optionsBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
     this._expandHitArea(this._menuSettingsBtn, 1);
     this._makeBouncyButton(this._menuSettingsBtn, 1, () => {
@@ -213,11 +208,11 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._makeBouncyButton(this._menuStatsBtn, 1, () => {
       this._showStatsScreen();
     }, () => this._menuActive);
-    this._menuAchievementsBtn = this.add.image(centerX - 19, screenHeight - 90, "GJ_GameSheet03", "GJ_achBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
-    this._applyLockedGray(this._menuAchievementsBtn);
-    this._expandHitArea(this._menuAchievementsBtn, 1);
-    this._makeBouncyButton(this._menuAchievementsBtn, 1, () => {
-    }, () => this._menuActive);
+    this._menuGeodeBtn = this.add.image(centerX - 19, screenHeight - 90, "GeodeLogo").setScrollFactor(0).setDepth(30).setScale(0.36).setInteractive();
+    this._expandHitArea(this._menuGeodeBtn, 1.25);
+    this._makeBouncyButton(this._menuGeodeBtn, 0.36, () => {
+      this._buildGeodePopup();
+    }, () => this._menuActive && !this._geodePopup);
     this._menuNewgroundsBtn = this.add.image(centerX + 312, screenHeight - 90, "GJ_GameSheet03", "GJ_ngBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
     this._expandHitArea(this._menuNewgroundsBtn, 1);
     this._makeBouncyButton(this._menuNewgroundsBtn, 1, () => {
@@ -8033,7 +8028,16 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       this._menuInfoBtn.x = screenWidth - 30 - 3;
     }
     if (this._menuGeodeBtn) {
-      this._menuGeodeBtn.x = screenWidth - 30 - 3;
+      this._menuGeodeBtn.setPosition(_0x1e5db8 - 19, screenHeight - 90);
+    }
+    if (this._menuSettingsBtn) {
+      this._menuSettingsBtn.setPosition(_0x1e5db8 + 92, screenHeight - 90);
+    }
+    if (this._menuStatsBtn) {
+      this._menuStatsBtn.setPosition(_0x1e5db8 + 202, screenHeight - 90);
+    }
+    if (this._menuNewgroundsBtn) {
+      this._menuNewgroundsBtn.setPosition(_0x1e5db8 + 312, screenHeight - 90);
     }
     if (this._copyrightText) {
       this._copyrightText.x = 288;
