@@ -4,15 +4,17 @@
   const STORAGE_KEY = "geode_web_mods_v1";
   const SETTINGS_KEY = "geode_web_settings_v1";
   const DEFAULT_SETTINGS = { autoLoadScripts: true, confirmJsImports: true };
+  window.platformerMode = !!window.platformerMode;
   const hooks = {};
   const catalog = [
     { id: "preset-fps-counter", name: "FPS Counter", description: "Show the game's frames per second.", author: "Web Dashers Geode", version: "1.0.0", preset: { showFPS: true } },
     { id: "preset-hitbox-viewer", name: "Hitbox Viewer", description: "Display player and object hitboxes while playing.", author: "Web Dashers Geode", version: "1.0.0", preset: { showHitboxes: true } },
     { id: "preset-portal-guides", name: "Portal Guides", description: "Show helpful indicators on portals.", author: "Web Dashers Geode", version: "1.0.0", preset: { enablePortalGuide: true } },
     { id: "preset-particle-saver", name: "Particle Saver", description: "Turn off particle effects for a cleaner view.", author: "Web Dashers Geode", version: "1.0.0", preset: { enableParticles: false } },
-    { id: "preset-cps-counter", name: "CPS Counter", description: "Show your clicks per second during a level.", author: "Web Dashers Geode", version: "1.0.0", preset: { showCPS: true } }
+    { id: "preset-cps-counter", name: "CPS Counter", description: "Show your clicks per second during a level.", author: "Web Dashers Geode", version: "1.0.0", preset: { showCPS: true } },
+    { id: "preset-plataformer", name: "Plataformer", description: "Play with manual left/right movement and jumping.", author: "Web Dashers Geode", version: "1.0.0", preset: { platformerMode: true } }
   ];
-  const presetKeys = ["showFPS", "showHitboxes", "enablePortalGuide", "enableParticles", "showCPS"];
+  const presetKeys = ["showFPS", "showHitboxes", "enablePortalGuide", "enableParticles", "showCPS", "platformerMode"];
   let presetDefaults = null;
   let settings = Object.assign({}, DEFAULT_SETTINGS);
   let mods = [];

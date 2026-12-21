@@ -4911,6 +4911,37 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     }).setOrigin(0, 0).setScrollFactor(0).setDepth(999).setVisible(!!window.showFPS);
     this._fpsAccum = 0;
     this._fpsFrames = 0;
+    this._platformerHint = this.add.text(screenWidth / 2, screenHeight - 18, "A/D or LEFT/RIGHT to move  |  SPACE to jump", {
+      fontSize: "16px",
+      color: "#ffffff",
+      stroke: "#000000",
+      strokeThickness: 3,
+      fontFamily: "Arial"
+    }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(100).setVisible(false);
+    this._platformerLeftControl = this.add.image(68, screenHeight - 92, "GJ_GameSheet03", "GJ_arrow_01_001.png")
+      .setScale(0.72).setScrollFactor(0).setDepth(100).setInteractive().setVisible(false);
+    this._platformerRightControl = this.add.image(158, screenHeight - 92, "GJ_GameSheet03", "GJ_arrow_01_001.png")
+      .setFlipX(true).setScale(0.72).setScrollFactor(0).setDepth(100).setInteractive().setVisible(false);
+    [this._platformerLeftControl, this._platformerRightControl].forEach((control) => {
+      this._expandHitArea(control, 1.4);
+      control.on("pointerdown", (pointer) => {
+        if (control === this._platformerLeftControl) this._platformerLeftHeld = true;
+        else this._platformerRightHeld = true;
+        pointer.event?.preventDefault?.();
+      });
+      control.on("pointerup", () => {
+        this._platformerLeftHeld = false;
+        this._platformerRightHeld = false;
+      });
+      control.on("pointerupoutside", () => {
+        this._platformerLeftHeld = false;
+        this._platformerRightHeld = false;
+      });
+      control.on("pointerout", () => {
+        this._platformerLeftHeld = false;
+        this._platformerRightHeld = false;
+      });
+    });
   }
   _createStartPosGui() {
         const centerX = screenWidth / 2;
@@ -6924,8 +6955,8 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
         return;
       }
 
-      const visibleMods = entries.slice(0, 5);
-      const rowH = Math.min(64, (listBottom - listTop - 16) / visibleMods.length);
+      const visibleMods = entries.slice(0, 6);
+      const rowH = Math.min(58, (listBottom - listTop - 16) / visibleMods.length);
       visibleMods.forEach((mod, index) => {
         const y = listTop + 8 + rowH * index + rowH / 2;
         const row = this.add.nineslice(centerX, y, "GJ_button05", null, listRight - listLeft - 24, rowH - 8, 18, 18, 18, 18).setOrigin(0.5);
@@ -8255,6 +8286,15 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     const _0x1e5db8 = screenWidth / 2;
     if (this._logo) {
       this._logo.x = _0x1e5db8;
+    }
+    if (this._platformerHint) {
+      this._platformerHint.setPosition(_0x1e5db8, screenHeight - 18);
+    }
+    if (this._platformerLeftControl) {
+      this._platformerLeftControl.setPosition(68, screenHeight - 92);
+    }
+    if (this._platformerRightControl) {
+      this._platformerRightControl.setPosition(158, screenHeight - 92);
     }
     if (this._geodeLogoLabel) {
       this._geodeLogoLabel.x = _0x1e5db8;

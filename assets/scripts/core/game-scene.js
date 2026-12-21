@@ -756,13 +756,19 @@ class GameScene extends UIScene {
     this._pauseContainer = null;
     this._sfxVolume = localStorage.getItem("userSfxVol") ?? 1;
     this._initMacroBot();
-    this.input.on("pointerdown", () => {
+    this.input.on("pointerdown", (pointer) => {
       if (!this._menuActive && !this._paused && !this._levelSelectOverlay && !this._levelWon && !window.isEditor) {
+        const isPlatformerControl = [this._platformerLeftControl, this._platformerRightControl].some((control) =>
+          control?.visible && control.getBounds().contains(pointer.x, pointer.y)
+        );
+        if (isPlatformerControl) return;
         this._pushButton();
       }
     });
     this.input.on("pointerup", (pointer) => {
       if (!this._menuActive && !this._paused && !this._levelSelectOverlay && !this._levelWon && !window.isEditor) {
+        this._platformerLeftHeld = false;
+        this._platformerRightHeld = false;
         if (this._otherJumpInputHeld(pointer)) return;
         this._releaseButton();
       }
@@ -2324,6 +2330,15 @@ class GameScene extends UIScene {
         return;
     }
 
+    const showPlatformerControls = !!window.platformerMode && !this._menuActive && !this._paused && !this._slideIn && !this._levelWon;
+    this._platformerHint?.setVisible(showPlatformerControls);
+    this._platformerLeftControl?.setVisible(showPlatformerControls);
+    this._platformerRightControl?.setVisible(showPlatformerControls);
+    if (!showPlatformerControls) {
+      this._platformerLeftHeld = false;
+      this._platformerRightHeld = false;
+    }
+
     let rawPercent = (this._playerWorldX / this._level.endXPos) * 100;
     rawPercent = Math.min(100, Math.max(0, rawPercent));
      const shownPercent = this._levelWon ? (this._interpolatedPercent || 0) : rawPercent;
@@ -2767,6 +2782,12 @@ class GameScene extends UIScene {
     let subStepDelta = subSteps > 0 ? quantizedDelta / subSteps : 0;
     let verticalDelta = subStepDelta * d;
     let horizontalDelta = subStepDelta * playerSpeed * d;
+    if (window.platformerMode) {
+      const left = this._leftKey.isDown || this._aKey.isDown || this._platformerLeftHeld;
+      const right = this._rightKey.isDown || this._dKey.isDown || this._platformerRightHeld;
+      const direction = Number(right) - Number(left);
+      horizontalDelta *= direction;
+    }
     const initialY = this._state.y;
     const initialY2 = this._state2.y;
     for (let i = 0; i < subSteps; i++) {
@@ -2787,7 +2808,11 @@ class GameScene extends UIScene {
       const _primarySharedBefore = this._getDualSharedSignature(this._state);
       this._player.updateJump(verticalDelta);
       this._state.y += this._state.yVelocity * verticalDelta;
-      this._playerWorldX += horizontalDelta;
+      if (window.platformerMode) {
+        this._playerWorldX = Math.max(0, this._playerWorldX + horizontalDelta);
+      } else {
+        this._playerWorldX += horizontalDelta;
+      }
       this._player.checkCollisions(this._playerWorldX - centerX);
       const _primaryGravityChanged = this._isDual && !!this._state.gravityFlipped !== _primaryGravityBefore;
       const _waveGravitySync = _primaryGravityChanged && this._state.isWave && this._state2.isWave;
