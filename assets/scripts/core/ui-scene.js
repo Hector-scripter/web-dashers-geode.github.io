@@ -4986,6 +4986,11 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       this._pauseContainer.add(settingsBtn);
       this._makeBouncyButton(settingsBtn, 0.64, () => this._buildSettingsPopup());
 
+      const geodeBtn = this.add.image(textureY + _0x4eb71b / 2 - 60, 220, "GJ_GameSheet03", "gj_folderBtn_001.png").setScale(0.64).setInteractive();
+      this._expandHitArea(geodeBtn, 2.5);
+      this._pauseContainer.add(geodeBtn);
+      this._makeBouncyButton(geodeBtn, 0.64, () => this._buildGeodePopup());
+
       this._macroBtn = this.add.image(textureY + _0x4eb71b / 2 - 60, 150, "macroBot").setScale(0.4).setInteractive();
       this._pauseContainer.add(this._macroBtn);
       this._makeBouncyButton(this._macroBtn, 0.4, () => this._buildMacroPopup());
