@@ -10,11 +10,15 @@
   alt="Web Dashers" 
   src="./wd_branding/wordmark/wordmark_1080.png" 
   />
+  <img
+    alt="Geode logo"
+    src="./wd_branding/wd_geode/geode.webp"
+  />
   <p>
-  <strong>A modded Geometry Dash demo with extra features added!</strong>
+  <strong>Web Dashers with a geode recreation!</strong>
   </p>
   <a 
-  href="https://web-dashers.github.io/" 
+  href="https://Hector-scripter.github.io/web-dashers-geode.github.io" 
   target="_blank">
     <img 
     width="279" 
@@ -45,6 +49,7 @@
 - **Icon Kit** - A working Icon Kit with different colors, glow, and custom icons to import and chose from!
 - **All Gamemodes** - Currently, every Gamemode has been implemented (including Freemode).
 - **Extra Settings** - You can enable and disable things like Noclip or Show Hitboxes from the settings menu, along with other settings, like the level percentage!
+- **Geode** - the reason why this fork even exsits.
 
 ## Existing Features that are Bugged and are Planned on being Improved
 - **Slopes** - Slopes are in game but extremely buggy in most Gamemodes but makes more levels possible than without them.
@@ -57,8 +62,8 @@
 ## What we hope to see added in the future:
 - **GDPS** - In the future we may move to a GDPS system to become more of our own community but we will also keep Official GD Servers as an option.
 
-### Come try out the WIP Web Dashers demo at:
-**[web-dashers.github.io](https://web-dashers.github.io/)**
+### Come try out the WIP Web Dashers + Geode demo at:
+**[web-dashers-geode.github.io](https://Hector-scripter.github.io/web-dashers.github.io/)**
 
 <sub> Last updated: 12/3/2026
 
