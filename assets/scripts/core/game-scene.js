@@ -1294,6 +1294,9 @@ class GameScene extends UIScene {
     if (this._menuAchievementsBtn) {
       this._menuAchievementsBtn.setVisible(false);
     }
+    if (this._menuGeodeBtn) {
+      this._menuGeodeBtn.setVisible(false);
+    }
     if (this._menuStatsBtn) {
       this._menuStatsBtn.setVisible(false);
     }

@@ -208,9 +208,9 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._makeBouncyButton(this._menuStatsBtn, 1, () => {
       this._showStatsScreen();
     }, () => this._menuActive);
-    this._menuGeodeBtn = this.add.image(centerX - 19, screenHeight - 90, "GeodeLogo").setScrollFactor(0).setDepth(30).setScale(0.36).setInteractive();
+    this._menuGeodeBtn = this.add.image(centerX - 19, screenHeight - 90, "GJ_GameSheet03", "gj_folderBtn_001.png").setScrollFactor(0).setDepth(30).setScale(0.9).setInteractive();
     this._expandHitArea(this._menuGeodeBtn, 1.25);
-    this._makeBouncyButton(this._menuGeodeBtn, 0.36, () => {
+    this._makeBouncyButton(this._menuGeodeBtn, 0.9, () => {
       this._buildGeodePopup();
     }, () => this._menuActive && !this._geodePopup);
     this._menuNewgroundsBtn = this.add.image(centerX + 312, screenHeight - 90, "GJ_GameSheet03", "GJ_ngBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
