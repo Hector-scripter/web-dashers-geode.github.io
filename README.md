@@ -2,6 +2,9 @@
 > [!NOTE]
 > This project is still in development, and is not yet complete. Please be patient with us as we work on it, and please report any bugs you find to the Discord server (specifically on the #`bug-report` forum) or the Issues page on this repository. Thank you for your support!
 
+> [!IMPORTANT]
+> This project is not made by or affiliated with the Web Dashers team or the Geode team.
+
 <div align="center">
   <img  
   alt="Web Dashers" 
