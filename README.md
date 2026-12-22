@@ -5,8 +5,6 @@
 > [!IMPORTANT]
 > This project is not made by or affiliated with the Web Dashers team or the Geode team.
 
-> [!IMPORTANT]
-> use the workshop at https://websim.com/@Heitorm2003/web-dashers/
 
 <div align="center">
   <img  
