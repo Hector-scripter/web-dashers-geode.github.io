@@ -6896,129 +6896,118 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
   }
   _buildGeodePopup() {
     if (this._geodePopup) return;
-    const centerX = screenWidth / 2;
-    const centerY = screenHeight / 2;
-    const panelW = 850;
-    const panelH = 520;
+    const cx = screenWidth / 2, cy = screenHeight / 2;
+    const panelW = Math.min(940, screenWidth - 48), panelH = Math.min(570, screenHeight - 36);
+    const left = cx - panelW / 2, right = cx + panelW / 2;
+    const top = cy - panelH / 2, bottom = cy + panelH / 2;
+    const compact = panelW < 760;
 
     this._geodePopup = this.add.container(0, 0).setScrollFactor(0).setDepth(1000);
-    const dim = this.add.rectangle(centerX, centerY, screenWidth, screenHeight, 0, 150 / 255).setInteractive();
+    const dim = this.add.rectangle(cx, cy, screenWidth, screenHeight, 0x050b18, 0.78).setInteractive();
     this._geodePopup.add(dim);
-
-    const cornerRadius = this.textures.get("GJ_square01").source[0].width * 0.325;
-    const panel = this.add.nineslice(centerX, centerY, "GJ_square01", null, panelW, panelH, cornerRadius, cornerRadius, cornerRadius, cornerRadius).setOrigin(0.5);
+    const radius = this.textures.get("GJ_square01").source[0].width * 0.325;
+    const panel = this.add.nineslice(cx, cy, "GJ_square01", null, panelW, panelH, radius, radius, radius, radius).setOrigin(0.5);
+    panel.setTint(0xd5e7ff);
     this._geodePopup.add(panel);
 
-    const left = centerX - panelW / 2;
-    const right = centerX + panelW / 2;
-    const top = centerY - panelH / 2;
-    const bottom = centerY + panelH / 2;
-    this._geodePopup.add(this.add.bitmapText(centerX, top + 42, "goldFont", "Geode", 52).setOrigin(0.5));
-
-    const closeBtn = this.add.image(left + 20, top + 20, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.8).setInteractive();
+    const header = this.add.graphics();
+    header.fillStyle(0x102d4c, 0.96);
+    header.fillRoundedRect(left + 10, top + 10, panelW - 20, 104, 18);
+    header.fillStyle(0x45d6a7, 1);
+    header.fillRoundedRect(left + 20, top + 24, 7, 74, 4);
+    this._geodePopup.add(header);
+    this._geodePopup.add(this.add.bitmapText(left + 48, top + 30, "goldFont", "GEODE", 48).setOrigin(0, 0));
+    this._geodePopup.add(this.add.text(left + 50, top + 77, "MOD MANAGER  •  WEB DASHERS", {
+      fontFamily: "Arial", fontSize: compact ? "12px" : "15px", color: "#b9d9f2", letterSpacing: 2
+    }).setOrigin(0, 0.5));
+    const closeBtn = this.add.image(right - 32, top + 34, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.78).setInteractive();
     this._geodePopup.add(closeBtn);
     this._expandHitArea(closeBtn, 2);
-    this._makeBouncyButton(closeBtn, 0.8, () => this._closeGeodePopup());
+    this._makeBouncyButton(closeBtn, 0.78, () => this._closeGeodePopup());
 
     let activeTab = "installed";
-    const installedTab = this.add.nineslice(centerX - 95, top + 78, "GJ_button02", null, 150, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
-    const installedLabel = this.add.bitmapText(centerX - 95, top + 77, "bigFont", "Installed", 22).setOrigin(0.5);
-    const browseTab = this.add.nineslice(centerX + 95, top + 78, "GJ_button05", null, 150, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
-    const browseLabel = this.add.bitmapText(centerX + 95, top + 77, "bigFont", "Browse Mods", 22).setOrigin(0.5);
+    const tabY = top + 142;
+    const tabW = compact ? 140 : 190;
+    const installedTab = this.add.nineslice(cx - tabW / 2 - 8, tabY, "GJ_button02", null, tabW, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const installedLabel = this.add.bitmapText(installedTab.x, tabY - 1, "bigFont", "My Mods", 24).setOrigin(0.5);
+    const browseTab = this.add.nineslice(cx + tabW / 2 + 8, tabY, "GJ_button05", null, tabW, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const browseLabel = this.add.bitmapText(browseTab.x, tabY - 1, "bigFont", "Explore", 24).setOrigin(0.5);
     this._geodePopup.add([installedTab, installedLabel, browseTab, browseLabel]);
 
-    const listTop = top + 108;
-    const listBottom = bottom - 82;
-    const listLeft = left + 55;
-    const listRight = right - 55;
+    const listTop = top + 174, listBottom = bottom - 84;
+    const listLeft = left + 28, listRight = right - 28;
     const listBg = this.add.graphics();
-    listBg.fillStyle(0x000000, 0.22).fillRoundedRect(listLeft, listTop, listRight - listLeft, listBottom - listTop, 18);
+    listBg.fillStyle(0x061626, 0.72);
+    listBg.lineStyle(2, 0x4d82a9, 0.6);
+    listBg.fillRoundedRect(listLeft, listTop, listRight - listLeft, listBottom - listTop, 16);
+    listBg.strokeRoundedRect(listLeft, listTop, listRight - listLeft, listBottom - listTop, 16);
     this._geodePopup.add(listBg);
-
     const listContainer = this.add.container(0, 0);
     this._geodePopup.add(listContainer);
+
     const refreshMods = () => {
       listContainer.removeAll(true);
       const installedMods = window.Geode ? window.Geode.getMods() : [];
-      const installedIds = new Set(installedMods.map((mod) => mod.id));
-      const entries = activeTab === "installed"
-        ? installedMods
-        : (window.Geode ? window.Geode.getCatalog() : []);
+      const installedIds = new Set(installedMods.map(mod => mod.id));
+      const entries = activeTab === "installed" ? installedMods : (window.Geode ? window.Geode.getCatalog() : []);
       if (!entries.length) {
-        const title = activeTab === "installed"
-          ? "No mods installed"
-          : "No pre-made mods available";
-        const message = activeTab === "installed"
-          ? "Browse pre-made mods or import a JavaScript / JSON / ZIP mod file."
-          : "There are no pre-made mods in the catalog yet.";
-        listContainer.add(this.add.bitmapText(centerX, listTop + 100, "goldFont", title, 34).setOrigin(0.5));
-        listContainer.add(this.add.text(centerX, listTop + 150, message,
-          { fontFamily: "Arial", fontSize: "19px", color: "#d8eaff", align: "center", wordWrap: { width: 600 } }).setOrigin(0.5));
+        const title = activeTab === "installed" ? "Your mod list is empty" : "Nothing in the catalog yet";
+        const msg = activeTab === "installed" ? "Switch to Explore or import a mod file to get started." : "Preset mods will appear here when available.";
+        listContainer.add(this.add.bitmapText(cx, listTop + 72, "goldFont", title, 34).setOrigin(0.5));
+        listContainer.add(this.add.text(cx, listTop + 122, msg, { fontFamily: "Arial", fontSize: "18px", color: "#c5d9e9", align: "center", wordWrap: { width: panelW - 100 } }).setOrigin(0.5));
         return;
       }
-
-      const visibleMods = entries.slice(0, 6);
-      const rowH = Math.min(58, (listBottom - listTop - 16) / visibleMods.length);
-      visibleMods.forEach((mod, index) => {
-        const y = listTop + 8 + rowH * index + rowH / 2;
-        const row = this.add.nineslice(centerX, y, "GJ_button05", null, listRight - listLeft - 24, rowH - 8, 18, 18, 18, 18).setOrigin(0.5);
+      const visible = entries.slice(0, 6);
+      const rowH = Math.min(62, (listBottom - listTop - 18) / visible.length);
+      visible.forEach((mod, idx) => {
+        const y = listTop + 9 + rowH * idx + rowH / 2;
+        const rowW = listRight - listLeft - 20;
+        const row = this.add.nineslice(cx, y, "GJ_button05", null, rowW, rowH - 7, 16, 16, 16, 16).setOrigin(0.5);
+        row.setTint(0xb4d8f0);
         listContainer.add(row);
-
-        const name = this.add.bitmapText(listLeft + 32, y - 9, "bigFont", mod.name, 23).setOrigin(0, 0.5);
-        if (name.width > 430) name.setScale(430 / name.width);
-        const details = this.add.text(listLeft + 32, y + 14,
-          activeTab === "browse"
-            ? mod.description
-            : [mod.author, "v" + mod.version, mod.fileName].filter(Boolean).join("  -  "),
-          { fontFamily: "Arial", fontSize: "13px", color: "#d7e5f3" }).setOrigin(0, 0.5);
-        listContainer.add([name, details]);
-
-
+        const badge = this.add.graphics();
+        badge.fillStyle(activeTab === "browse" ? 0x276ca4 : (mod.enabled ? 0x1c9c72 : 0x66788a), 1);
+        badge.fillRoundedRect(listLeft + 18, y - 15, 7, 30, 4);
+        listContainer.add(badge);
+        const name = this.add.bitmapText(listLeft + 38, y - 8, "bigFont", mod.name || mod.id || "Unnamed mod", compact ? 21 : 25).setOrigin(0, 0.5);
+        const maxName = rowW * 0.54;
+        if (name.width > maxName) name.setScale(maxName / name.width);
+        listContainer.add(name);
+        const description = activeTab === "browse" ? (mod.description || "Community preset") : [mod.author || "Local mod", mod.version ? "v" + mod.version : "", mod.fileName || ""].filter(Boolean).join("  ·  ");
+        const detail = this.add.text(listLeft + 38, y + 15, description, { fontFamily: "Arial", fontSize: compact ? "11px" : "13px", color: "#c6dced" }).setOrigin(0, 0.5);
+        detail.setAlpha(0.92);
+        listContainer.add(detail);
         if (activeTab === "browse") {
-          const alreadyInstalled = installedIds.has(mod.id);
-          const addBg = this.add.nineslice(listRight - 68, y, alreadyInstalled ? "GJ_button05" : "GJ_button02", null, 104, 42, 14, 14, 14, 14).setOrigin(0.5).setInteractive({ useHandCursor: !alreadyInstalled });
-          const addText = this.add.bitmapText(listRight - 68, y - 1, "bigFont", alreadyInstalled ? "Added" : "Add", 20).setOrigin(0.5);
-          listContainer.add([addBg, addText]);
-          if (!alreadyInstalled) {
-            this._makeBouncyButton(addBg, 1, () => window.Geode.installPreset(mod.id));
-          }
-          return;
+          const installed = installedIds.has(mod.id);
+          const bx = listRight - 72;
+          const bg = this.add.nineslice(bx, y, installed ? "GJ_button05" : "GJ_button02", null, 110, 42, 14, 14, 14, 14).setOrigin(0.5).setInteractive({ useHandCursor: !installed });
+          const label = this.add.bitmapText(bx, y - 1, "bigFont", installed ? "Added" : "Install", 20).setOrigin(0.5);
+          listContainer.add([bg, label]);
+          if (!installed) this._makeBouncyButton(bg, 1, async () => {
+            try { await window.Geode.installPreset(mod.id); refreshMods(); if (this._geodeStatus) this._geodeStatus.setText("Installed " + mod.name); }
+            catch (error) { if (this._geodeStatus) this._geodeStatus.setText(error.message || "Install failed"); }
+          });
+        } else {
+          const enabled = this.add.image(listRight - 92, y, "GJ_GameSheet03", mod.enabled ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png").setScale(0.62).setInteractive();
+          const remove = this.add.image(listRight - 34, y, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.42).setInteractive();
+          listContainer.add([enabled, remove]);
+          this._makeBouncyButton(enabled, 0.62, async () => { await window.Geode.setEnabled(mod.id, !mod.enabled); refreshMods(); });
+          this._makeBouncyButton(remove, 0.42, async () => { await window.Geode.remove(mod.id); refreshMods(); });
         }
-
-        const check = this.add.image(listRight - 88, y, "GJ_GameSheet03",
-          mod.enabled ? "GJ_checkOn_001.png" : "GJ_checkOff_001.png").setScale(0.64).setInteractive();
-        listContainer.add(check);
-        this._makeBouncyButton(check, 0.64, () => {
-          window.Geode.setEnabled(mod.id, !mod.enabled);
-        });
-
-        const remove = this.add.image(listRight - 34, y, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.44).setInteractive();
-        listContainer.add(remove);
-        this._makeBouncyButton(remove, 0.44, () => window.Geode.remove(mod.id));
       });
-      if (entries.length > visibleMods.length) {
-        listContainer.add(this.add.text(centerX, listBottom - 20, "+" + (entries.length - visibleMods.length) + " more mods",
-          { fontFamily: "Arial", fontSize: "16px", color: "#a8c4df" }).setOrigin(0.5));
-      }
+      if (entries.length > visible.length) listContainer.add(this.add.text(cx, listBottom - 14, entries.length + " mods total · showing first " + visible.length, { fontFamily: "Arial", fontSize: "12px", color: "#a9c7dd" }).setOrigin(0.5));
     };
     const updateTabs = () => {
       installedTab.setTexture(activeTab === "installed" ? "GJ_button02" : "GJ_button05");
       browseTab.setTexture(activeTab === "browse" ? "GJ_button02" : "GJ_button05");
     };
-    this._makeBouncyButton(installedTab, 1, () => {
-      activeTab = "installed";
-      updateTabs();
-      refreshMods();
-    });
-    this._makeBouncyButton(browseTab, 1, () => {
-      activeTab = "browse";
-      updateTabs();
-      refreshMods();
-    });
+    this._makeBouncyButton(installedTab, 1, () => { activeTab = "installed"; updateTabs(); refreshMods(); });
+    this._makeBouncyButton(browseTab, 1, () => { activeTab = "browse"; updateTabs(); refreshMods(); });
     refreshMods();
 
-    const importBg = this.add.nineslice(centerX - 95, bottom - 38, "GJ_button02", null, 210, 58, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
-    const importText = this.add.bitmapText(centerX - 95, bottom - 40, "bigFont", "Import Mod", 27).setOrigin(0.5);
+    const footerY = bottom - 39;
+    const importBg = this.add.nineslice(left + 135, footerY, "GJ_button02", null, 220, 56, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
+    const importText = this.add.bitmapText(importBg.x, footerY - 2, "bigFont", "＋ Import Mod", 25).setOrigin(0.5);
     this._geodePopup.add([importBg, importText]);
     this._makeBouncyButton(importBg, 1, () => {
       if (!this._geodeFileInput) {
@@ -7029,35 +7018,24 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
         this._geodeFileInput.addEventListener("change", async () => {
           const file = this._geodeFileInput.files && this._geodeFileInput.files[0];
           if (!file) return;
-          try {
-            const mod = await window.Geode.importFile(file);
-            this._geodeStatus.setText(mod ? "Imported locally" : "Cancelled");
-          } catch (error) {
-            console.error("Geode import failed", error);
-            this._geodeStatus.setText(error.message || "Could not import mod");
-          }
+          try { const mod = await window.Geode.importFile(file); this._geodeStatus.setText(mod ? "Imported successfully" : "Import cancelled"); refreshMods(); }
+          catch (error) { console.error("Geode import failed", error); this._geodeStatus.setText(error.message || "Import failed"); }
           this._geodeFileInput.value = "";
         });
         document.body.appendChild(this._geodeFileInput);
       }
       this._geodeFileInput.click();
     });
-
-    this._geodeStatus = this.add.bitmapText(right - 55, bottom - 38, "bigFont", "", 20).setOrigin(1, 0.5);
-    this._geodePopup.add(this._geodeStatus);
-
-    const reloadBtn = this.add.nineslice(centerX + 145, bottom - 38, "GJ_button05", null, 130, 58, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
-    const reloadText = this.add.bitmapText(centerX + 145, bottom - 40, "bigFont", "Reload", 27).setOrigin(0.5);
-    this._geodePopup.add([reloadBtn, reloadText]);
-    this._makeBouncyButton(reloadBtn, 1, async () => {
-      await window.Geode.reload();
-      this._geodeStatus.setText("Reloaded");
+    const reloadBg = this.add.nineslice(right - 105, footerY, "GJ_button05", null, 150, 56, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
+    const reloadText = this.add.bitmapText(reloadBg.x, footerY - 2, "bigFont", "↻ Reload", 25).setOrigin(0.5);
+    this._geodePopup.add([reloadBg, reloadText]);
+    this._makeBouncyButton(reloadBg, 1, async () => {
+      try { await window.Geode.reload(); this._geodeStatus.setText("Mods reloaded"); refreshMods(); }
+      catch (error) { this._geodeStatus.setText(error.message || "Reload failed"); }
     });
-
-    this._geodeModsChanged = () => {
-      refreshMods();
-      if (this._geodeStatus) this._geodeStatus.setText("");
-    };
+    this._geodeStatus = this.add.text(cx, bottom - 8, "", { fontFamily: "Arial", fontSize: "12px", color: "#8ef0c5" }).setOrigin(0.5);
+    this._geodePopup.add(this._geodeStatus);
+    this._geodeModsChanged = () => { refreshMods(); if (this._geodeStatus) this._geodeStatus.setText("Mod list updated"); };
     window.addEventListener("geode-mod-changed", this._geodeModsChanged);
   }
   _buildGeodeSettingsPopup() {
