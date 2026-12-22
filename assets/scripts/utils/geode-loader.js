@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = "geode_web_mods_v1";
   const SETTINGS_KEY = "geode_web_settings_v1";
-  const DEFAULT_SETTINGS = { autoLoadScripts: true, confirmJsImports: true };
+  const DEFAULT_SETTINGS = { autoLoadScripts: true, confirmJsImports: true, confirmModRemoval: true, confirmModReload: false, autoEnablePresets: false };
   const MAX_ZIP_SIZE = 12 * 1024 * 1024;
   const MAX_SOURCE_SIZE = 2 * 1024 * 1024;
   window.platformerMode = !!window.platformerMode;
@@ -131,7 +131,7 @@
     if (!preset) throw new Error("Unknown Geode preset: " + id);
     const installed = mods.find((mod) => mod.id === preset.id);
     if (installed) return Object.assign({}, installed);
-    const mod = register(Object.assign({}, preset, { enabled: false, source: "", fileName: "" }));
+    const mod = register(Object.assign({}, preset, { enabled: !!settings.autoEnablePresets, source: "", fileName: "" }));
     return mod;
   }
 
