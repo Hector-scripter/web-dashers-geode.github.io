@@ -7129,10 +7129,21 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
           const file = this._geodeFileInput.files && this._geodeFileInput.files[0];
           if (!file) return;
           try {
-            await window.Geode.importFile(file);
+            const mod = await window.Geode.importFile(file);
+            if (mod && file.name.toLowerCase().endsWith(".zip")) {
+              if (!window.Geode.isWorkshopUploadConfigured()) {
+                this._geodeStatus.setText("Workshop uploads are not configured");
+              } else if (window.confirm("Send this ZIP to the Workshop for review? It stays private until a moderator approves it.")) {
+                this._geodeStatus.setText("Uploading for review...");
+                const submission = await window.Geode.submitWorkshopMod(file, mod);
+                this._geodeStatus.setText("Submitted " + submission.submissionId.slice(0, 8));
+              } else {
+                this._geodeStatus.setText("Imported locally");
+              }
+            }
           } catch (error) {
-            console.error("Geode import failed", error);
-            this._geodeStatus.setText(error.message || "Could not import mod");
+            console.error("Geode import or workshop upload failed", error);
+            this._geodeStatus.setText(error.message || "Could not import or share mod");
           }
           this._geodeFileInput.value = "";
         });

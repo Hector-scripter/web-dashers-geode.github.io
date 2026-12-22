@@ -52,7 +52,7 @@
 - **Geode** - the reason why this fork even exsits.
 
 ### Mod Workshop
-Open the Geode menu and choose **Workshop** to browse community mods. Workshop ZIP packages are reviewed and published in `assets/mods/workshop/`; use **How to submit a mod ZIP on GitHub** in the Workshop to share a package for review. ZIPs must include a root-level `mod.json` and the JavaScript entry file named by its `entry` field. JavaScript mods run in the game page, so only install packages you trust.
+Open the Geode menu and choose **Workshop** to browse community mods. Use **Import Mod** to import a ZIP locally and optionally submit it to the Workshop for review; submissions stay private until approved. ZIPs must include a root-level `mod.json` and the JavaScript entry file named by its `entry` field. JavaScript mods run in the game page, so only install packages you trust. See [`assets/mods/workshop/README.md`](assets/mods/workshop/README.md) to deploy and configure the upload service.
 
 ## Existing Features that are Bugged and are Planned on being Improved
 - **Slopes** - Slopes are in game but extremely buggy in most Gamemodes but makes more levels possible than without them.
