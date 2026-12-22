@@ -6069,29 +6069,20 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       );
     });
 
-    const addPlayOriginalButton = () => {
-      if (!this._disclaimerPopup || !this.textures.exists("WD_PlayOriginal")) return;
-      const x = centerX;
-      const buttonScale = 0.45;
-      const button = this.add.image(x, centerY + 190, "WD_PlayOriginal")
-        .setScale(buttonScale)
-        .setInteractive();
-      this._disclaimerPopup.add(button);
-      this._makeBouncyButton(button, buttonScale, () => {
-        window.open("https://web-dashers.github.io", "_blank", "noopener,noreferrer");
-      });
-      this._disclaimerPopup.add(
-        this.add.bitmapText(x, centerY + 224, "bigFont", "Play Original", 16).setOrigin(0.5)
-      );
-    };
-
-    if (this.textures.exists("WD_PlayOriginal")) {
-      addPlayOriginalButton();
-    } else {
-      this.load.image("WD_PlayOriginal", "wd_branding/wd_geode/playoriginal.png");
-      this.load.once("filecomplete-image-WD_PlayOriginal", addPlayOriginalButton);
-      this.load.start();
-    }
+    const playOriginalButton = this.add.text(centerX, centerY + 190, "PLAY ORIGINAL", {
+      fontFamily: "Arial, sans-serif",
+      fontSize: "20px",
+      fontStyle: "bold",
+      color: "#ffffff",
+      backgroundColor: "#5865f2",
+      padding: { left: 24, right: 24, top: 13, bottom: 13 },
+      stroke: "#303b9e",
+      strokeThickness: 3
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    this._disclaimerPopup.add(playOriginalButton);
+    this._makeBouncyButton(playOriginalButton, 1, () => {
+      window.open("https://web-dashers.github.io", "_blank", "noopener,noreferrer");
+    });
   }
   _closeDisclaimerPopup() {
     if (this._disclaimerPopup) {
