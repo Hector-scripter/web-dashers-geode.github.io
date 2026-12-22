@@ -6917,9 +6917,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     header.fillRoundedRect(left + 20, top + 24, 7, 74, 4);
     this._geodePopup.add(header);
     this._geodePopup.add(this.add.bitmapText(left + 48, top + 30, "goldFont", "GEODE", 48).setOrigin(0, 0));
-    this._geodePopup.add(this.add.text(left + 50, top + 77, "MOD MANAGER  •  WEB DASHERS", {
-      fontFamily: "Arial", fontSize: compact ? "12px" : "15px", color: "#b9d9f2", letterSpacing: 2
-    }).setOrigin(0, 0.5));
+
     const closeBtn = this.add.image(right - 32, top + 34, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.78).setInteractive();
     this._geodePopup.add(closeBtn);
     this._expandHitArea(closeBtn, 2);
