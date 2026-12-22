@@ -6928,7 +6928,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._geodePopup.add(header);
     this._geodePopup.add(this.add.bitmapText(left + 48, top + 30, "goldFont", "GEODE", 48).setOrigin(0, 0));
 
-    const themeBtn = this.add.nineslice(left + 145, top + 72, "GJ_button05", null, compact ? 150 : 190, 42, 14, 14, 14, 14).setOrigin(0.5).setInteractive();
+    const themeBtn = this.add.nineslice(right - (compact ? 125 : 150), top + 76, "GJ_button05", null, compact ? 140 : 180, 42, 14, 14, 14, 14).setOrigin(0.5).setInteractive();
     const themeLabel = this.add.bitmapText(themeBtn.x, themeBtn.y - 1, "bigFont", "Theme: " + theme.name + " ▾", compact ? 17 : 20).setOrigin(0.5);
     this._geodePopup.add([themeBtn, themeLabel]);
     this._makeBouncyButton(themeBtn, 1, () => {
