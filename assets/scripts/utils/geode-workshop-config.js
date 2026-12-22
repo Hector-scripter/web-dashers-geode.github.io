@@ -1,1 +1,0 @@
-window.GEODE_WORKSHOP_API_URL = window.GEODE_WORKSHOP_API_URL || "";
