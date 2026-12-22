@@ -4,9 +4,6 @@
   const STORAGE_KEY = "geode_web_mods_v1";
   const SETTINGS_KEY = "geode_web_settings_v1";
   const DEFAULT_SETTINGS = { autoLoadScripts: true, confirmJsImports: true };
-  const WORKSHOP_API_URL = String(window.GEODE_WORKSHOP_API_URL || "").replace(/\/+$/, "");
-  const WORKSHOP_CATALOG_URL = "assets/mods/workshop/catalog.json";
-  const WORKSHOP_MODS_PATH = "assets/mods/workshop/mods/";
   const MAX_ZIP_SIZE = 12 * 1024 * 1024;
   const MAX_SOURCE_SIZE = 2 * 1024 * 1024;
   window.platformerMode = !!window.platformerMode;
@@ -23,7 +20,6 @@
   let presetDefaults = null;
   let settings = Object.assign({}, DEFAULT_SETTINGS);
   let mods = [];
-  let workshopCatalogPromise = null;
 
   function loadStoredMods() {
     try {
@@ -153,52 +149,6 @@
     return Object.assign({}, settings);
   }
 
-  async function getWorkshopCatalog() {
-    if (!workshopCatalogPromise) {
-      const apiBase = WORKSHOP_API_URL ? new URL(WORKSHOP_API_URL, document.baseURI) : null;
-      const catalogUrl = apiBase ? new URL("/catalog", apiBase).href : WORKSHOP_CATALOG_URL;
-      workshopCatalogPromise = fetch(catalogUrl, { cache: "no-store" })
-        .then((response) => {
-          if (!response.ok) throw new Error("Workshop catalog request failed (" + response.status + ").");
-          return response.json();
-        })
-        .then((entries) => {
-          if (!Array.isArray(entries)) throw new Error("Workshop catalog has an invalid format.");
-          const ids = new Set();
-          const allowedPath = apiBase ? "/mods/" : new URL(WORKSHOP_MODS_PATH, document.baseURI).pathname;
-          return entries.map((entry) => {
-            if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
-              throw new Error("Workshop catalog contains an invalid mod entry.");
-            }
-            const id = String(entry.id || "");
-            const url = new URL(String(entry.url || ""), apiBase || document.baseURI);
-            if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(id) || ids.has(id)) {
-              throw new Error("Workshop catalog contains an invalid or duplicate mod ID.");
-            }
-            ids.add(id);
-            if (url.origin !== (apiBase ? apiBase.origin : location.origin) ||
-                url.username || url.password || !url.pathname.startsWith(allowedPath)) {
-              throw new Error("Workshop catalog contains a mod URL outside the workshop directory.");
-            }
-            if (!/\.zip$/i.test(url.pathname)) throw new Error("Workshop packages must be ZIP files.");
-            return {
-              id,
-              name: String(entry.name || "Unnamed Mod"),
-              description: String(entry.description || ""),
-              author: String(entry.author || "Unknown"),
-              version: String(entry.version || "1.0.0"),
-              url: url.href
-            };
-          });
-        })
-        .catch((error) => {
-          workshopCatalogPromise = null;
-          throw error;
-        });
-    }
-    return workshopCatalogPromise;
-  }
-
   async function findZipEntry(archive, wantedName) {
     const view = new DataView(archive);
     const bytes = new Uint8Array(archive);
@@ -275,7 +225,7 @@
     return null;
   }
 
-  async function importZip(file, expectedId) {
+  async function importZip(file) {
     if (file.size > MAX_ZIP_SIZE) throw new Error("Mod ZIP files must be 12 MB or smaller.");
     const archive = await file.arrayBuffer();
     const decoder = new TextDecoder();
@@ -300,10 +250,7 @@
     const sourceBytes = await findZipEntry(archive, entryName);
     if (!sourceBytes) throw new Error("The mod ZIP is missing its JavaScript entry file.");
     const source = decoder.decode(sourceBytes);
-    if (expectedId && manifest.id !== expectedId) {
-      throw new Error("The mod ZIP ID does not match the workshop catalog.");
-    }
-    if ((expectedId || settings.confirmJsImports) &&
+    if (settings.confirmJsImports &&
         !window.confirm("This ZIP contains JavaScript that can run code on this page. Only install mods you trust. Continue?")) {
       return null;
     }
@@ -315,51 +262,6 @@
     register(mod);
     await runSource(mod);
     return mod;
-  }
-
-  async function installWorkshopMod(id) {
-    const entry = (await getWorkshopCatalog()).find((mod) => mod.id === id);
-    if (!entry) throw new Error("This mod is not in the workshop catalog.");
-    const response = await fetch(entry.url);
-    if (!response.ok) throw new Error("Mod download failed (" + response.status + ").");
-    const blob = await response.blob();
-    if (blob.size > MAX_ZIP_SIZE) throw new Error("Mod ZIP files must be 12 MB or smaller.");
-    return importZip(new File([blob], id + ".zip", { type: "application/zip" }), id);
-  }
-
-  async function submitWorkshopMod(file, mod) {
-    if (!WORKSHOP_API_URL) {
-      throw new Error("Workshop uploads are not configured. Deploy the Workshop Worker and set GEODE_WORKSHOP_API_URL.");
-    }
-    if (!file || (file.name.split(".").pop() || "").toLowerCase() !== "zip" || !mod) {
-      throw new Error("Only imported ZIP mods can be shared through the Workshop.");
-    }
-    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(mod.id)) {
-      throw new Error("The mod ID must use lowercase letters, numbers, and hyphens to be shared.");
-    }
-    if (file.size > MAX_ZIP_SIZE) throw new Error("Mod ZIP files must be 12 MB or smaller.");
-
-    const form = new FormData();
-    form.append("file", file, file.name);
-    form.append("metadata", JSON.stringify({
-      id: mod.id,
-      name: mod.name,
-      description: mod.description,
-      author: mod.author,
-      version: mod.version
-    }));
-    const response = await fetch(new URL("/submit", WORKSHOP_API_URL), {
-      method: "POST",
-      body: form,
-      credentials: "omit"
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Workshop upload failed (" + response.status + ").");
-    if (response.status !== 202 || result.status !== "pending-review" ||
-        typeof result.submissionId !== "string") {
-      throw new Error("Workshop returned an invalid submission response.");
-    }
-    return result;
   }
 
   function reset() {
@@ -445,10 +347,6 @@
     setEnabled,
     installPreset,
     getCatalog: () => catalog.map((mod) => Object.assign({}, mod)),
-    getWorkshopCatalog,
-    installWorkshopMod,
-    submitWorkshopMod,
-    isWorkshopUploadConfigured: () => !!WORKSHOP_API_URL,
     applyPresets: () => applyPresets(),
     getSettings,
     setSetting,
