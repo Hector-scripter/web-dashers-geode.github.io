@@ -6054,7 +6054,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       { label: "Geode", url: "https://github.com/geode-sdk", tint: 0xa878ff }
     ];
     repositoryLinks.forEach((repository, index) => {
-      const x = centerX + (index - 1) * 170;
+      const x = centerX + (index - 1) * 125 - 31;
       const button = this.add.image(x, centerY + 94, "GJ_GameSheet03", "gj_githubIcon_001.png")
         .setScale(0.85)
         .setTint(repository.tint)
@@ -6065,9 +6065,32 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       });
 
       this._disclaimerPopup.add(
-        this.add.bitmapText(x, centerY + 126, "bigFont", repository.label, 18).setOrigin(0.5)
+        this.add.bitmapText(x, centerY + 126, "bigFont", repository.label, 16).setOrigin(0.5)
       );
     });
+
+    const addPlayOriginalButton = () => {
+      if (!this._disclaimerPopup || !this.textures.exists("WD_PlayOriginal")) return;
+      const x = centerX + 187;
+      const button = this.add.image(x, centerY + 94, "WD_PlayOriginal")
+        .setDisplaySize(48, 48)
+        .setInteractive();
+      this._disclaimerPopup.add(button);
+      this._makeBouncyButton(button, 1, () => {
+        window.open("https://web-dashers.github.io", "_blank", "noopener,noreferrer");
+      });
+      this._disclaimerPopup.add(
+        this.add.bitmapText(x, centerY + 126, "bigFont", "Play Original", 16).setOrigin(0.5)
+      );
+    };
+
+    if (this.textures.exists("WD_PlayOriginal")) {
+      addPlayOriginalButton();
+    } else {
+      this.load.image("WD_PlayOriginal", "wd_branding/wd_geode/playoriginal.png");
+      this.load.once("filecomplete-image-WD_PlayOriginal", addPlayOriginalButton);
+      this.load.start();
+    }
   }
   _closeDisclaimerPopup() {
     if (this._disclaimerPopup) {
