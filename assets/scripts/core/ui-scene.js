@@ -6069,20 +6069,18 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       );
     });
 
-    const playOriginalButton = this.add.text(centerX, centerY + 190, "PLAY ORIGINAL", {
-      fontFamily: "Arial, sans-serif",
-      fontSize: "20px",
-      fontStyle: "bold",
-      color: "#ffffff",
-      backgroundColor: "#5865f2",
-      padding: { left: 24, right: 24, top: 13, bottom: 13 },
-      stroke: "#303b9e",
-      strokeThickness: 3
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const playOriginalBorder = this.textures.get("GJ_button01").source[0].width * 0.3;
+    const playOriginalButton = this.add.nineslice(
+      centerX, centerY + 190, "GJ_button01", null, 230, 58,
+      playOriginalBorder, playOriginalBorder, playOriginalBorder, playOriginalBorder
+    ).setOrigin(0.5).setInteractive();
     this._disclaimerPopup.add(playOriginalButton);
     this._makeBouncyButton(playOriginalButton, 1, () => {
       window.open("https://web-dashers.github.io", "_blank", "noopener,noreferrer");
     });
+    this._disclaimerPopup.add(
+      this.add.bitmapText(centerX, centerY + 190, "goldFont", "PLAY ORIGINAL", 24).setOrigin(0.5)
+    );
   }
   _closeDisclaimerPopup() {
     if (this._disclaimerPopup) {
