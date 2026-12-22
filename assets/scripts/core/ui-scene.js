@@ -7025,7 +7025,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
           const remove = this.add.image(listRight - 34, y, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.42).setInteractive();
           listContainer.add([enabled, remove]);
           this._makeBouncyButton(enabled, 0.62, async () => { await window.Geode.setEnabled(mod.id, !mod.enabled); refreshMods(); });
-          this._makeBouncyButton(remove, 0.42, async () => { await window.Geode.remove(mod.id); refreshMods(); });
+          this._makeBouncyButton(remove, 0.42, async () => { const currentSettings = window.Geode.getSettings(); if (currentSettings.confirmModRemoval && !window.confirm("Remove " + (mod.name || mod.id) + " from Geode?")) return; await window.Geode.remove(mod.id); refreshMods(); });
         }
       });
       if (entries.length > visible.length) listContainer.add(this.add.text(cx, listBottom - 14, entries.length + " mods total · showing first " + visible.length, { fontFamily: "Arial", fontSize: "12px", color: "#a9c7dd" }).setOrigin(0.5));
@@ -7063,7 +7063,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     const reloadText = this.add.bitmapText(reloadBg.x, footerY - 2, "bigFont", "↻ Reload", 25).setOrigin(0.5);
     this._geodePopup.add([reloadBg, reloadText]);
     this._makeBouncyButton(reloadBg, 1, async () => {
-      try { await window.Geode.reload(); this._geodeStatus.setText("Mods reloaded"); refreshMods(); }
+      try { const currentSettings = window.Geode.getSettings(); if (currentSettings.confirmModReload && !window.confirm("Reload all enabled Geode mods?")) return; await window.Geode.reload(); this._geodeStatus.setText("Mods reloaded"); refreshMods(); }
       catch (error) { this._geodeStatus.setText(error.message || "Reload failed"); }
     });
     this._geodeStatus = this.add.text(cx, bottom - 8, "", { fontFamily: "Arial", fontSize: "12px", color: "#8ef0c5" }).setOrigin(0.5);
@@ -7076,8 +7076,8 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
 
     const centerX = screenWidth / 2;
     const centerY = screenHeight / 2;
-    const panelWidth = 680;
-    const panelHeight = 400;
+    const panelWidth = Math.min(780, screenWidth - 40);
+    const panelHeight = Math.min(570, screenHeight - 30);
     const left = centerX - panelWidth / 2;
     const top = centerY - panelHeight / 2;
 
@@ -7117,23 +7117,18 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       });
     };
 
-    createToggleRow(
-      centerY - 38,
-      "autoLoadScripts",
-      "Load enabled JavaScript mods at startup",
-      "New setting takes effect the next time the page loads."
-    );
-    createToggleRow(
-      centerY + 45,
-      "confirmJsImports",
-      "Warn before importing JavaScript mods",
-      "JavaScript mods can run code in your browser."
-    );
+    const rowStart = centerY - 145;
+    const rowGap = 70;
+    createToggleRow(rowStart, "autoLoadScripts", "Load enabled JavaScript mods at startup", "Enabled scripts run automatically when the page opens.");
+    createToggleRow(rowStart + rowGap, "confirmJsImports", "Warn before importing JavaScript mods", "Shows a safety warning before running imported code.");
+    createToggleRow(rowStart + rowGap * 2, "confirmModRemoval", "Confirm before removing a mod", "Ask before permanently removing a mod from this browser.");
+    createToggleRow(rowStart + rowGap * 3, "confirmModReload", "Confirm before reloading mods", "Ask before restarting all enabled mod scripts.");
+    createToggleRow(rowStart + rowGap * 4, "autoEnablePresets", "Automatically enable preset mods", "New preset mods will be enabled immediately after install.");
 
-    const resetButton = this.add.nineslice(centerX, centerY + 140, "GJ_button05", null, 280, 54, 18, 18, 18, 18)
+    const resetButton = this.add.nineslice(centerX, centerY + 220, "GJ_button05", null, 280, 54, 18, 18, 18, 18)
       .setOrigin(0.5)
       .setInteractive();
-    const resetLabel = this.add.bitmapText(centerX, centerY + 138, "goldFont", "Reset Geode Data", 27).setOrigin(0.5);
+    const resetLabel = this.add.bitmapText(centerX, centerY + 218, "goldFont", "Reset Geode Data", 27).setOrigin(0.5);
     this._geodeSettingsPopup.add([resetButton, resetLabel]);
     this._makeBouncyButton(resetButton, 1, () => {
       if (!window.confirm("Remove all installed mods and reset Geode settings?")) return;
