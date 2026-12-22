@@ -6072,7 +6072,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     const addPlayOriginalButton = () => {
       if (!this._disclaimerPopup || !this.textures.exists("WD_PlayOriginal")) return;
       const x = centerX;
-      const buttonScale = 0.35;
+      const buttonScale = 0.45;
       const button = this.add.image(x, centerY + 190, "WD_PlayOriginal")
         .setScale(buttonScale)
         .setInteractive();
