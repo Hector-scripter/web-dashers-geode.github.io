@@ -6071,16 +6071,17 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
 
     const addPlayOriginalButton = () => {
       if (!this._disclaimerPopup || !this.textures.exists("WD_PlayOriginal")) return;
-      const x = centerX + 187;
-      const button = this.add.image(x, centerY + 94, "WD_PlayOriginal")
-        .setDisplaySize(48, 48)
+      const x = centerX;
+      const buttonScale = 0.35;
+      const button = this.add.image(x, centerY + 190, "WD_PlayOriginal")
+        .setScale(buttonScale)
         .setInteractive();
       this._disclaimerPopup.add(button);
-      this._makeBouncyButton(button, 1, () => {
+      this._makeBouncyButton(button, buttonScale, () => {
         window.open("https://web-dashers.github.io", "_blank", "noopener,noreferrer");
       });
       this._disclaimerPopup.add(
-        this.add.bitmapText(x, centerY + 126, "bigFont", "Play Original", 16).setOrigin(0.5)
+        this.add.bitmapText(x, centerY + 224, "bigFont", "Play Original", 16).setOrigin(0.5)
       );
     };
 
