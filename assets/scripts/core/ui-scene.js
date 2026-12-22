@@ -127,12 +127,6 @@ class UIScene extends Phaser.Scene {
     this._makeBouncyButton(this._robLogo, 0.525, () => {
       window.open("https://geometrydash.com", "_blank");
     }, () => this._menuActive);
-    this._geodeDisclaimerButton = this.add.image(350, 535, "GJ_GameSheet03", "gj_githubIcon_001.png")
-      .setScrollFactor(0).setDepth(31).setScale(0.85).setTint(0xa878ff).setInteractive();
-    this._expandHitArea(this._geodeDisclaimerButton, 1.7);
-    this._makeBouncyButton(this._geodeDisclaimerButton, 0.85, () => {
-      this._buildDisclaimerPopup();
-    }, () => this._menuActive && !this._disclaimerPopup);
     const _socialIconDefs = [
       {frame: "", url: "", angle: 0, row: 0, col: 0 },
       {frame: "", url: "", angle: 0, row: 0, col: 1 },
@@ -8373,7 +8367,6 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       this._robLogo.x = 110;
       this._robLogo.y = 585;
     }
-    if (this._geodeDisclaimerButton) this._geodeDisclaimerButton.setPosition(350, 535);
     if (this._socialIcons && this._socialIcons.length > 0) {
       const _iconSpacing = 52;
       const _originX = 65;
