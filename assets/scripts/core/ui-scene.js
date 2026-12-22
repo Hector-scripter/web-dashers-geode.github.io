@@ -6901,22 +6901,42 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     const left = cx - panelW / 2, right = cx + panelW / 2;
     const top = cy - panelH / 2, bottom = cy + panelH / 2;
     const compact = panelW < 760;
+    const geodeThemes = [
+      { name: "Midnight", panel: 0xd5e7ff, header: 0x102d4c, accent: 0x45d6a7, list: 0x061626, border: 0x4d82a9, row: 0xb4d8f0, dim: 0x050b18 },
+      { name: "Purple", panel: 0xe2d5ff, header: 0x32145b, accent: 0xc58bff, list: 0x170b2b, border: 0x8552bd, row: 0xd8c4f5, dim: 0x10051b },
+      { name: "Ocean", panel: 0xc8f1ff, header: 0x073d59, accent: 0x42d8ff, list: 0x05202e, border: 0x2c8ba9, row: 0xb4e7f5, dim: 0x03121c },
+      { name: "Rose", panel: 0xffdce9, header: 0x552039, accent: 0xff7eb6, list: 0x260d1a, border: 0xb65383, row: 0xf3c4d8, dim: 0x180711 },
+      { name: "Lime", panel: 0xe2f5c8, header: 0x29451b, accent: 0xa8e65d, list: 0x101e0a, border: 0x6e9a3e, row: 0xd1e9b5, dim: 0x0a1505 }
+    ];
+    let geodeThemeIndex = parseInt(localStorage.getItem("geode_menu_theme") || "0", 10);
+    if (!Number.isFinite(geodeThemeIndex) || geodeThemeIndex < 0 || geodeThemeIndex >= geodeThemes.length) geodeThemeIndex = 0;
+    const theme = geodeThemes[geodeThemeIndex];
 
     this._geodePopup = this.add.container(0, 0).setScrollFactor(0).setDepth(1000);
-    const dim = this.add.rectangle(cx, cy, screenWidth, screenHeight, 0x050b18, 0.78).setInteractive();
+    const dim = this.add.rectangle(cx, cy, screenWidth, screenHeight, theme.dim, 0.78).setInteractive();
     this._geodePopup.add(dim);
     const radius = this.textures.get("GJ_square01").source[0].width * 0.325;
     const panel = this.add.nineslice(cx, cy, "GJ_square01", null, panelW, panelH, radius, radius, radius, radius).setOrigin(0.5);
-    panel.setTint(0xd5e7ff);
+    panel.setTint(theme.panel);
     this._geodePopup.add(panel);
 
     const header = this.add.graphics();
-    header.fillStyle(0x102d4c, 0.96);
+    header.fillStyle(theme.header, 0.96);
     header.fillRoundedRect(left + 10, top + 10, panelW - 20, 104, 18);
-    header.fillStyle(0x45d6a7, 1);
+    header.fillStyle(theme.accent, 1);
     header.fillRoundedRect(left + 20, top + 24, 7, 74, 4);
     this._geodePopup.add(header);
     this._geodePopup.add(this.add.bitmapText(left + 48, top + 30, "goldFont", "GEODE", 48).setOrigin(0, 0));
+
+    const themeBtn = this.add.nineslice(left + 145, top + 72, "GJ_button05", null, compact ? 150 : 190, 42, 14, 14, 14, 14).setOrigin(0.5).setInteractive();
+    const themeLabel = this.add.bitmapText(themeBtn.x, themeBtn.y - 1, "bigFont", "Theme: " + theme.name + " ▾", compact ? 17 : 20).setOrigin(0.5);
+    this._geodePopup.add([themeBtn, themeLabel]);
+    this._makeBouncyButton(themeBtn, 1, () => {
+      geodeThemeIndex = (geodeThemeIndex + 1) % geodeThemes.length;
+      localStorage.setItem("geode_menu_theme", String(geodeThemeIndex));
+      this._closeGeodePopup();
+      this._buildGeodePopup();
+    });
 
     const closeBtn = this.add.image(right - 32, top + 34, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.78).setInteractive();
     this._geodePopup.add(closeBtn);
@@ -6935,8 +6955,8 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     const listTop = top + 174, listBottom = bottom - 84;
     const listLeft = left + 28, listRight = right - 28;
     const listBg = this.add.graphics();
-    listBg.fillStyle(0x061626, 0.72);
-    listBg.lineStyle(2, 0x4d82a9, 0.6);
+    listBg.fillStyle(theme.list, 0.72);
+    listBg.lineStyle(2, theme.border, 0.6);
     listBg.fillRoundedRect(listLeft, listTop, listRight - listLeft, listBottom - listTop, 16);
     listBg.strokeRoundedRect(listLeft, listTop, listRight - listLeft, listBottom - listTop, 16);
     this._geodePopup.add(listBg);
@@ -6961,7 +6981,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
         const y = listTop + 9 + rowH * idx + rowH / 2;
         const rowW = listRight - listLeft - 20;
         const row = this.add.nineslice(cx, y, "GJ_button05", null, rowW, rowH - 7, 16, 16, 16, 16).setOrigin(0.5);
-        row.setTint(0xb4d8f0);
+        row.setTint(theme.row);
         listContainer.add(row);
         const badge = this.add.graphics();
         badge.fillStyle(activeTab === "browse" ? 0x276ca4 : (mod.enabled ? 0x1c9c72 : 0x66788a), 1);
