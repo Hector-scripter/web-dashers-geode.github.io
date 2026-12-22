@@ -304,6 +304,11 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       this._makeBouncyButton(backBtn, 1, () => this._closeCreatorMenu());
 
       this._creatorOverlayObjects = [overlay, blocker, cornerTL, cornerBL, backBtn, treasureroom, vaultsecret];
+      const creatorGeodeBtn = this.add.image(sw - 58, 112, "GJ_GameSheet03", "gj_folderBtn_001.png")
+        .setScrollFactor(0).setDepth(110).setScale(0.78).setInteractive();
+      this._expandHitArea(creatorGeodeBtn, 1.5);
+      this._creatorOverlayObjects.push(creatorGeodeBtn);
+      this._makeBouncyButton(creatorGeodeBtn, 0.78, () => this._buildGeodePopup(), () => this._creatorMenuOpen && !this._geodePopup);
 
       const menuButtons = [
         "GJ_createBtn_001.png",
@@ -2804,6 +2809,11 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       };
       _updateTitleText();
       this._iconOverlayObjects = [overlay, blocker, titleTxt, titleCursor];
+      const iconMenuGeodeBtn = this.add.image(sw - 58, 145, "GJ_GameSheet03", "gj_folderBtn_001.png")
+        .setScrollFactor(0).setDepth(106).setScale(0.78).setInteractive();
+      this._expandHitArea(iconMenuGeodeBtn, 1.5);
+      this._iconOverlayObjects.push(iconMenuGeodeBtn);
+      this._makeBouncyButton(iconMenuGeodeBtn, 0.78, () => this._buildGeodePopup(), () => !!this._iconOverlay && !this._geodePopup);
 
       const secretCoinIcon = this.add.image(sw - 45, 35, "GJ_GameSheet03", "GJ_coinsIcon_001.png").setScrollFactor(0).setDepth(105).setScale(0.8);
       const secretCoinText = this.add.bitmapText(sw - 71, 35, "bigFont", String(window._totalsecretcoins || 0), 32).setOrigin(1, 0.5).setScrollFactor(0).setDepth(105);
@@ -4849,6 +4859,11 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
  .setScrollFactor(0).setDepth(151).setInteractive();
  inputBlocker.on("pointerdown", onDragStart);
  this._levelSelectStaticObjs = [overlay, inputBlocker, tableBottom, ...staticGroundTiles, ...staticGround2Tiles, staticFloorLine, cornerBL, cornerBR, backBtn, infoBtn, arrowL, arrowR, cardSlideContainer, cardHit, downloadsoundtrack, soundtrackHitbox, deathsBtn];
+ const levelSelectGeodeBtn = this.add.image(sw - 112, 40, "GJ_GameSheet03", "gj_folderBtn_001.png")
+ .setScrollFactor(0).setDepth(205).setScale(0.78).setInteractive();
+ this._expandHitArea(levelSelectGeodeBtn, 1.5);
+ this._levelSelectStaticObjs.push(levelSelectGeodeBtn);
+ this._makeBouncyButton(levelSelectGeodeBtn, 0.78, () => this._buildGeodePopup(), () => !!this._levelSelectOverlay && !this._geodePopup);
  this._levelSelectSwitchLevel = switchLevel;
  this._levelSelectDotObjs = dotObjs;
  this._levelSelectCardContent = cardContentObjs;
