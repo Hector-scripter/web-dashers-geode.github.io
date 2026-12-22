@@ -1,4 +1,6 @@
 
+> [!NOTE]
+> This project is still in development, and is not yet complete. Please be patient with us as we work on it, and please report any bugs you find to the Discord server (specifically on the #`bug-report` forum) or the Issues page on this repository. Thank you for your support!
 
 > [!IMPORTANT]
 > This project is not made by or affiliated with the Web Dashers team or the Geode team.
@@ -26,20 +28,28 @@
     src="https://github.com/user-attachments/assets/830fc500-f289-4b96-9686-4fbb5b9af3f5" 
     />
   </a>
+  &nbsp;
+  <a 
+  href="https://discord.gg/h6xYNUBFnq" 
+  target="_blank">
+    <img 
+    width="279" 
+    height="89" 
+    alt="JoinTheDiscord" 
+    src="https://github.com/user-attachments/assets/285a9de1-e72a-491a-9dd4-3d31887e73b2" 
+    />
+  </a>
 </div>
 
 ---
 
 ## Features currently implemented:
 - **Main Menu** - A mostly fully working main menu with all 2.1 levels.
-- **Geode Mod Loader** - Browse and install pre-made gameplay tweaks, including Plataformer manual movement mode, manage local JavaScript / JSON / ZIP mods, and install reviewed community packages from the Mod Workshop.
+- **Geode Mod Loader** - Browse and install pre-made gameplay tweaks, including Plataformer manual movement mode, and manage local JavaScript / JSON / ZIP mods.
 - **Online Levels** - You can play online levels, and create your own (when servers are working).
 - **Icon Kit** - A working Icon Kit with different colors, glow, and custom icons to import and chose from!
 - **All Gamemodes** - Currently, every Gamemode has been implemented (including Freemode).
 - **Extra Settings** - You can enable and disable things like Noclip or Show Hitboxes from the settings menu, along with other settings, like the level percentage!
-
-### Mod Workshop
-Open the Geode menu and choose **Workshop** to browse community mods. Use **Import Mod** to import a ZIP locally and optionally submit it to the Workshop for review; submissions stay private until approved. ZIPs must include a root-level `mod.json` and the JavaScript entry file named by its `entry` field. JavaScript mods run in the game page, so only install packages you trust. See [`assets/mods/workshop/README.md`](assets/mods/workshop/README.md) to deploy and configure the upload service.
 
 ## Existing Features that are Bugged and are Planned on being Improved
 - **Slopes** - Slopes are in game but extremely buggy in most Gamemodes but makes more levels possible than without them.
