@@ -6914,6 +6914,12 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     const top = centerY - panelH / 2;
     const bottom = centerY + panelH / 2;
     this._geodePopup.add(this.add.bitmapText(centerX, top + 42, "goldFont", "Geode", 52).setOrigin(0.5));
+    const submitWorkshopMod = this.add.bitmapText(right - 115, top + 42, "bigFont", "Submit a Mod", 18)
+      .setOrigin(0.5).setInteractive({ useHandCursor: true }).setVisible(false);
+    submitWorkshopMod.on("pointerup", () => {
+      window.open("https://github.com/Hector-scripter/web-dashers-geode.github.io/blob/main/assets/mods/workshop/README.md", "_blank", "noopener");
+    });
+    this._geodePopup.add(submitWorkshopMod);
 
     const closeBtn = this.add.image(left + 20, top + 20, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.8).setInteractive();
     this._geodePopup.add(closeBtn);
@@ -6921,11 +6927,13 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
     this._makeBouncyButton(closeBtn, 0.8, () => this._closeGeodePopup());
 
     let activeTab = "installed";
-    const installedTab = this.add.nineslice(centerX - 100, top + 78, "GJ_button02", null, 170, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
-    const installedLabel = this.add.bitmapText(centerX - 100, top + 77, "bigFont", "Installed", 23).setOrigin(0.5);
-    const browseTab = this.add.nineslice(centerX + 100, top + 78, "GJ_button05", null, 170, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
-    const browseLabel = this.add.bitmapText(centerX + 100, top + 77, "bigFont", "Browse Mods", 23).setOrigin(0.5);
-    this._geodePopup.add([installedTab, installedLabel, browseTab, browseLabel]);
+    const installedTab = this.add.nineslice(centerX - 190, top + 78, "GJ_button02", null, 150, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const installedLabel = this.add.bitmapText(centerX - 190, top + 77, "bigFont", "Installed", 22).setOrigin(0.5);
+    const browseTab = this.add.nineslice(centerX, top + 78, "GJ_button05", null, 150, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const browseLabel = this.add.bitmapText(centerX, top + 77, "bigFont", "Browse Mods", 22).setOrigin(0.5);
+    const workshopTab = this.add.nineslice(centerX + 190, top + 78, "GJ_button05", null, 150, 48, 16, 16, 16, 16).setOrigin(0.5).setInteractive();
+    const workshopLabel = this.add.bitmapText(centerX + 190, top + 77, "bigFont", "Workshop", 22).setOrigin(0.5);
+    this._geodePopup.add([installedTab, installedLabel, browseTab, browseLabel, workshopTab, workshopLabel]);
 
     const listTop = top + 108;
     const listBottom = bottom - 82;
@@ -6937,21 +6945,51 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
 
     const listContainer = this.add.container(0, 0);
     this._geodePopup.add(listContainer);
+    let workshopEntries = [];
+    let workshopState = "idle";
+    let workshopPage = 0;
     const refreshMods = () => {
       listContainer.removeAll(true);
       const installedMods = window.Geode ? window.Geode.getMods() : [];
       const installedIds = new Set(installedMods.map((mod) => mod.id));
-      const entries = activeTab === "installed"
+      const allEntries = activeTab === "installed"
         ? installedMods
-        : (window.Geode ? window.Geode.getCatalog() : []);
+        : activeTab === "browse"
+          ? (window.Geode ? window.Geode.getCatalog() : [])
+          : workshopEntries;
+      const entries = activeTab === "workshop"
+        ? allEntries.slice(workshopPage * 6, (workshopPage + 1) * 6)
+        : allEntries;
       if (!entries.length) {
-        const title = activeTab === "installed" ? "No mods installed" : "No pre-made mods available";
+        const title = activeTab === "installed"
+          ? "No mods installed"
+          : activeTab === "browse"
+            ? "No pre-made mods available"
+            : workshopState === "loading"
+              ? "Loading Workshop"
+              : workshopState === "error"
+                ? "Workshop could not be loaded"
+                : "No community mods yet";
         const message = activeTab === "installed"
           ? "Browse pre-made mods or import a JavaScript / JSON mod file."
-          : "There are no pre-made mods in the catalog yet.";
+          : activeTab === "browse"
+            ? "There are no pre-made mods in the catalog yet."
+            : workshopState === "error"
+              ? "Check your connection and try opening the Workshop again."
+              : "Share a ZIP mod with the community by submitting it for review.";
         listContainer.add(this.add.bitmapText(centerX, listTop + 100, "goldFont", title, 34).setOrigin(0.5));
         listContainer.add(this.add.text(centerX, listTop + 150, message,
           { fontFamily: "Arial", fontSize: "19px", color: "#d8eaff", align: "center", wordWrap: { width: 600 } }).setOrigin(0.5));
+        if (activeTab === "workshop" && workshopState !== "loading" && workshopState !== "error") {
+          const submit = this.add.bitmapText(centerX, listTop + 210, "bigFont", "How to submit a mod ZIP on GitHub", 22)
+            .setOrigin(0.5).setInteractive({ useHandCursor: true });
+          submit.on("pointerup", () => {
+            window.open("https://github.com/Hector-scripter/web-dashers-geode.github.io/blob/main/assets/mods/workshop/README.md", "_blank", "noopener");
+          });
+          listContainer.add(submit);
+          listContainer.add(this.add.text(centerX, listTop + 242, "Submit a pull request; mods are reviewed before publishing.",
+            { fontFamily: "Arial", fontSize: "14px", color: "#a8c4df", align: "center" }).setOrigin(0.5));
+        }
         return;
       }
 
@@ -6965,9 +7003,32 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
         const name = this.add.bitmapText(listLeft + 32, y - 9, "bigFont", mod.name, 23).setOrigin(0, 0.5);
         if (name.width > 430) name.setScale(430 / name.width);
         const details = this.add.text(listLeft + 32, y + 14,
-          activeTab === "browse" ? mod.description : [mod.author, "v" + mod.version, mod.fileName].filter(Boolean).join("  -  "),
+          activeTab === "browse" || activeTab === "workshop"
+            ? mod.description
+            : [mod.author, "v" + mod.version, mod.fileName].filter(Boolean).join("  -  "),
           { fontFamily: "Arial", fontSize: "13px", color: "#d7e5f3" }).setOrigin(0, 0.5);
         listContainer.add([name, details]);
+
+        if (activeTab === "workshop") {
+          const alreadyInstalled = installedIds.has(mod.id);
+          const installBg = this.add.nineslice(centerX + 310, y, alreadyInstalled ? "GJ_button05" : "GJ_button02", null, 112, 42, 14, 14, 14, 14)
+            .setOrigin(0.5).setInteractive({ useHandCursor: !alreadyInstalled });
+          const installText = this.add.bitmapText(centerX + 310, y - 1, "bigFont", alreadyInstalled ? "Added" : "Install", 18).setOrigin(0.5);
+          listContainer.add([installBg, installText]);
+          if (!alreadyInstalled) {
+            this._makeBouncyButton(installBg, 1, async () => {
+              this._geodeStatus.setText("Downloading...");
+              try {
+                const installed = await window.Geode.installWorkshopMod(mod.id);
+                this._geodeStatus.setText(installed ? "Installed" : "Cancelled");
+              } catch (error) {
+                console.error("Workshop install failed", error);
+                this._geodeStatus.setText(error.message || "Install failed");
+              }
+            });
+          }
+          return;
+        }
 
         if (activeTab === "browse") {
           const alreadyInstalled = installedIds.has(mod.id);
@@ -6995,10 +7056,37 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
         listContainer.add(this.add.text(centerX, listBottom - 20, "+" + (entries.length - visibleMods.length) + " more mods",
           { fontFamily: "Arial", fontSize: "16px", color: "#a8c4df" }).setOrigin(0.5));
       }
+      const pageCount = Math.ceil(allEntries.length / 6);
+      if (activeTab === "workshop" && pageCount > 1) {
+        const previous = this.add.text(centerX - 70, listBottom + 20, "Prev", {
+          fontFamily: "Arial", fontSize: "17px", color: workshopPage > 0 ? "#ffffff" : "#8995a2"
+        }).setOrigin(0.5).setInteractive({ useHandCursor: workshopPage > 0 });
+        const pageLabel = this.add.text(centerX, listBottom + 20, (workshopPage + 1) + " / " + pageCount, {
+          fontFamily: "Arial", fontSize: "16px", color: "#d7e5f3"
+        }).setOrigin(0.5);
+        const next = this.add.text(centerX + 70, listBottom + 20, "Next", {
+          fontFamily: "Arial", fontSize: "17px", color: workshopPage < pageCount - 1 ? "#ffffff" : "#8995a2"
+        }).setOrigin(0.5).setInteractive({ useHandCursor: workshopPage < pageCount - 1 });
+        previous.on("pointerup", () => {
+          if (workshopPage > 0) {
+            workshopPage--;
+            refreshMods();
+          }
+        });
+        next.on("pointerup", () => {
+          if (workshopPage < pageCount - 1) {
+            workshopPage++;
+            refreshMods();
+          }
+        });
+        listContainer.add([previous, pageLabel, next]);
+      }
     };
     const updateTabs = () => {
       installedTab.setTexture(activeTab === "installed" ? "GJ_button02" : "GJ_button05");
       browseTab.setTexture(activeTab === "browse" ? "GJ_button02" : "GJ_button05");
+      workshopTab.setTexture(activeTab === "workshop" ? "GJ_button02" : "GJ_button05");
+    submitWorkshopMod.setVisible(activeTab === "workshop");
     };
     this._makeBouncyButton(installedTab, 1, () => {
       activeTab = "installed";
@@ -7010,6 +7098,22 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       updateTabs();
       refreshMods();
     });
+    this._makeBouncyButton(workshopTab, 1, () => {
+      activeTab = "workshop";
+      workshopPage = 0;
+      updateTabs();
+      workshopState = "loading";
+      refreshMods();
+      window.Geode.getWorkshopCatalog().then((entries) => {
+        workshopEntries = entries;
+        workshopState = "loaded";
+        refreshMods();
+      }).catch((error) => {
+        console.error("Workshop catalog failed to load", error);
+        workshopState = "error";
+        refreshMods();
+      });
+    });
     refreshMods();
 
     const importBg = this.add.nineslice(centerX - 95, bottom - 38, "GJ_button02", null, 210, 58, 18, 18, 18, 18).setOrigin(0.5).setInteractive();
@@ -7019,7 +7123,7 @@ this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", _0x28fa5b ? "toggleFulls
       if (!this._geodeFileInput) {
         this._geodeFileInput = document.createElement("input");
         this._geodeFileInput.type = "file";
-        this._geodeFileInput.accept = ".js,.json,.geode";
+        this._geodeFileInput.accept = ".js,.json,.geode,.zip";
         this._geodeFileInput.style.display = "none";
         this._geodeFileInput.addEventListener("change", async () => {
           const file = this._geodeFileInput.files && this._geodeFileInput.files[0];

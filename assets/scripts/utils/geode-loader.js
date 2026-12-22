@@ -4,6 +4,10 @@
   const STORAGE_KEY = "geode_web_mods_v1";
   const SETTINGS_KEY = "geode_web_settings_v1";
   const DEFAULT_SETTINGS = { autoLoadScripts: true, confirmJsImports: true };
+  const WORKSHOP_CATALOG_URL = "assets/mods/workshop/catalog.json";
+  const WORKSHOP_MODS_PATH = "assets/mods/workshop/mods/";
+  const MAX_ZIP_SIZE = 12 * 1024 * 1024;
+  const MAX_SOURCE_SIZE = 2 * 1024 * 1024;
   window.platformerMode = !!window.platformerMode;
   const hooks = {};
   const catalog = [
@@ -18,6 +22,7 @@
   let presetDefaults = null;
   let settings = Object.assign({}, DEFAULT_SETTINGS);
   let mods = [];
+  let workshopCatalogPromise = null;
 
   function loadStoredMods() {
     try {
@@ -147,6 +152,174 @@
     return Object.assign({}, settings);
   }
 
+  async function getWorkshopCatalog() {
+    if (!workshopCatalogPromise) {
+      workshopCatalogPromise = fetch(WORKSHOP_CATALOG_URL, { cache: "no-store" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Workshop catalog request failed (" + response.status + ").");
+          return response.json();
+        })
+        .then((entries) => {
+          if (!Array.isArray(entries)) throw new Error("Workshop catalog has an invalid format.");
+          const ids = new Set();
+          const allowedPath = new URL(WORKSHOP_MODS_PATH, document.baseURI).pathname;
+          return entries.map((entry) => {
+            if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+              throw new Error("Workshop catalog contains an invalid mod entry.");
+            }
+            const id = String(entry.id || "");
+            const url = new URL(String(entry.url || ""), document.baseURI);
+            if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(id) || ids.has(id)) {
+              throw new Error("Workshop catalog contains an invalid or duplicate mod ID.");
+            }
+            ids.add(id);
+            if (url.origin !== location.origin || url.username || url.password || !url.pathname.startsWith(allowedPath)) {
+              throw new Error("Workshop catalog contains a mod URL outside the workshop directory.");
+            }
+            if (!/\.zip$/i.test(url.pathname)) throw new Error("Workshop packages must be ZIP files.");
+            return {
+              id,
+              name: String(entry.name || "Unnamed Mod"),
+              description: String(entry.description || ""),
+              author: String(entry.author || "Unknown"),
+              version: String(entry.version || "1.0.0"),
+              url: url.href
+            };
+          });
+        })
+        .catch((error) => {
+          workshopCatalogPromise = null;
+          throw error;
+        });
+    }
+    return workshopCatalogPromise;
+  }
+
+  async function findZipEntry(archive, wantedName) {
+    const view = new DataView(archive);
+    const bytes = new Uint8Array(archive);
+    const minimumOffset = Math.max(0, archive.byteLength - 22 - 65535);
+    let endOffset = -1;
+    for (let offset = archive.byteLength - 22; offset >= minimumOffset; offset--) {
+      if (view.getUint32(offset, true) === 0x06054b50) {
+        endOffset = offset;
+        break;
+      }
+    }
+    if (endOffset < 0 || view.getUint16(endOffset + 4, true) !== 0 ||
+        view.getUint16(endOffset + 6, true) !== 0) {
+      throw new Error("This ZIP file is invalid or uses an unsupported format.");
+    }
+    const entryCount = view.getUint16(endOffset + 10, true);
+    const centralSize = view.getUint32(endOffset + 12, true);
+    const centralOffset = view.getUint32(endOffset + 16, true);
+    if (entryCount > 256 || centralOffset + centralSize > endOffset) {
+      throw new Error("This ZIP file contains an unsupported directory.");
+    }
+
+    const decoder = new TextDecoder();
+    let offset = centralOffset;
+    for (let index = 0; index < entryCount; index++) {
+      if (offset + 46 > archive.byteLength || view.getUint32(offset, true) !== 0x02014b50) {
+        throw new Error("This ZIP file has a damaged directory.");
+      }
+      const flags = view.getUint16(offset + 8, true);
+      const method = view.getUint16(offset + 10, true);
+      const compressedSize = view.getUint32(offset + 20, true);
+      const uncompressedSize = view.getUint32(offset + 24, true);
+      const nameLength = view.getUint16(offset + 28, true);
+      const extraLength = view.getUint16(offset + 30, true);
+      const commentLength = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true);
+      const nameStart = offset + 46;
+      const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
+      if (name === wantedName) {
+        if ((flags & 1) !== 0 || (method !== 0 && method !== 8) ||
+            uncompressedSize > MAX_SOURCE_SIZE || localOffset + 30 > archive.byteLength ||
+            view.getUint32(localOffset, true) !== 0x04034b50) {
+          throw new Error("The mod ZIP uses an unsupported or unsafe entry format.");
+        }
+        const localNameLength = view.getUint16(localOffset + 26, true);
+        const localExtraLength = view.getUint16(localOffset + 28, true);
+        const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+        if (dataOffset + compressedSize > archive.byteLength) {
+          throw new Error("The mod ZIP contains a truncated file.");
+        }
+        const compressed = bytes.slice(dataOffset, dataOffset + compressedSize);
+        if (method === 0) {
+          if (compressed.length !== uncompressedSize) throw new Error("The mod ZIP contains an invalid file size.");
+          return compressed;
+        }
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("This browser cannot unpack compressed ZIP files.");
+        }
+        let decompressed;
+        try {
+          decompressed = await new Response(
+            new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))
+          ).arrayBuffer();
+        } catch (error) {
+          throw new Error("Could not unpack the mod ZIP entry.");
+        }
+        if (decompressed.byteLength !== uncompressedSize || decompressed.byteLength > MAX_SOURCE_SIZE) {
+          throw new Error("The mod ZIP contains an invalid or oversized file.");
+        }
+        return new Uint8Array(decompressed);
+      }
+      offset = nameStart + nameLength + extraLength + commentLength;
+    }
+    return null;
+  }
+
+  async function importZip(file, expectedId) {
+    if (file.size > MAX_ZIP_SIZE) throw new Error("Mod ZIP files must be 12 MB or smaller.");
+    const archive = await file.arrayBuffer();
+    const decoder = new TextDecoder();
+    const manifestBytes = await findZipEntry(archive, "mod.json");
+    if (!manifestBytes) throw new Error("The ZIP must contain a root-level mod.json file.");
+    let manifest;
+    try {
+      manifest = JSON.parse(decoder.decode(manifestBytes));
+    } catch (error) {
+      throw new Error("The mod ZIP contains an invalid mod.json file.");
+    }
+    if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
+      throw new Error("The mod ZIP manifest must be a JSON object.");
+    }
+    const entryName = String(manifest.entry || "index.js");
+    if (!entryName || entryName.startsWith("/") || entryName.split("/").includes("..")) {
+      throw new Error("mod.json must point to a safe JavaScript entry file.");
+    }
+    const sourceBytes = await findZipEntry(archive, entryName);
+    if (!sourceBytes) throw new Error("The mod ZIP is missing its JavaScript entry file.");
+    const source = decoder.decode(sourceBytes);
+    if (expectedId && manifest.id !== expectedId) {
+      throw new Error("The mod ZIP ID does not match the workshop catalog.");
+    }
+    if ((expectedId || settings.confirmJsImports) &&
+        !window.confirm("This ZIP contains JavaScript that can run code on this page. Only install mods you trust. Continue?")) {
+      return null;
+    }
+    const mod = normalizeMod(Object.assign({}, manifest, {
+      enabled: true,
+      source,
+      fileName: file.name
+    }), file.name);
+    register(mod);
+    await runSource(mod);
+    return mod;
+  }
+
+  async function installWorkshopMod(id) {
+    const entry = (await getWorkshopCatalog()).find((mod) => mod.id === id);
+    if (!entry) throw new Error("This mod is not in the workshop catalog.");
+    const response = await fetch(entry.url);
+    if (!response.ok) throw new Error("Mod download failed (" + response.status + ").");
+    const blob = await response.blob();
+    if (blob.size > MAX_ZIP_SIZE) throw new Error("Mod ZIP files must be 12 MB or smaller.");
+    return importZip(new File([blob], id + ".zip", { type: "application/zip" }), id);
+  }
+
   function reset() {
     mods = [];
     settings = Object.assign({}, DEFAULT_SETTINGS);
@@ -160,6 +333,7 @@
   async function importFile(file) {
     if (!file) return null;
     const extension = (file.name.split(".").pop() || "").toLowerCase();
+    if (extension === "zip") return importZip(file);
     const text = await file.text();
     let mod;
 
@@ -229,6 +403,8 @@
     setEnabled,
     installPreset,
     getCatalog: () => catalog.map((mod) => Object.assign({}, mod)),
+    getWorkshopCatalog,
+    installWorkshopMod,
     applyPresets: () => applyPresets(),
     getSettings,
     setSetting,

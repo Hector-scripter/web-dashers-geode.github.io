@@ -44,12 +44,15 @@
 
 ## Features currently implemented:
 - **Main Menu** - A mostly fully working main menu with all 2.1 levels.
-- **Geode Mod Loader** - Browse and install pre-made gameplay tweaks, including Plataformer manual movement mode, manage local JavaScript / JSON mods, and configure startup loading and import warnings in Geode Settings.
+- **Geode Mod Loader** - Browse and install pre-made gameplay tweaks, including Plataformer manual movement mode, manage local JavaScript / JSON / ZIP mods, and install reviewed community packages from the Mod Workshop.
 - **Online Levels** - You can play online levels, and create your own (when servers are working).
 - **Icon Kit** - A working Icon Kit with different colors, glow, and custom icons to import and chose from!
 - **All Gamemodes** - Currently, every Gamemode has been implemented (including Freemode).
 - **Extra Settings** - You can enable and disable things like Noclip or Show Hitboxes from the settings menu, along with other settings, like the level percentage!
 - **Geode** - the reason why this fork even exsits.
+
+### Mod Workshop
+Open the Geode menu and choose **Workshop** to browse community mods. Workshop ZIP packages are reviewed and published in `assets/mods/workshop/`; use **How to submit a mod ZIP on GitHub** in the Workshop to share a package for review. ZIPs must include a root-level `mod.json` and the JavaScript entry file named by its `entry` field. JavaScript mods run in the game page, so only install packages you trust.
 
 ## Existing Features that are Bugged and are Planned on being Improved
 - **Slopes** - Slopes are in game but extremely buggy in most Gamemodes but makes more levels possible than without them.
